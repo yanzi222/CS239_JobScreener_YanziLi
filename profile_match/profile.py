@@ -102,7 +102,37 @@ async def extract_profile(text: str) -> Profile:
 EXTRACTION_ATTEMPTS = 3
 
 
-YEARS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:\+\s*)?(?:years?\b(?!\s+old)|yrs?\b|年)", re.I)
+NUMBER_WORDS = {word: float(value) for value, word in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen twenty".split())} | {"a": 1.0, "an": 1.0}
+NUMBER = r"\d+(?:\.\d+)?|\b(?:" + "|".join(sorted(NUMBER_WORDS, key=len, reverse=True)) + r")\b"
+# A duration: number, then years or months (months are converted to years).
+YEARS = re.compile(rf"(?<![\d.])({NUMBER})\s*(?:\+\s*)?(?:(years?\b(?!\s+old)|yrs?\b|年)|(months?\b))", re.I)
+# Pay periods other than annual; an amount stated per one of these is not an annual salary.
+NON_ANNUAL = re.compile(
+    r"\bper\s+(?:hour|hr|month|week|day)\b|/\s*(?:hr|hour|h|mo|month|wk|week|day)\b|\ban?\s+(?:hour|month|week|day)\b"
+    r"|\b(?:hourly|monthly|weekly|daily|biweekly)\b", re.I)
+
+
+def duration_years(quote: str) -> set[float]:
+    found = set()
+    for number, year_unit, month_unit in YEARS.findall(quote):
+        amount = NUMBER_WORDS.get(number.casefold())
+        amount = float(number) if amount is None else amount
+        found.add(round(amount / 12 if month_unit else amount, 2))
+    return found
+
+
+def sentence_of(text: str, quote: str) -> str:
+    """The sentence of text that contains quote (quote is known to occur in text)."""
+    start = text.index(quote)
+    end = start + len(quote)
+    boundaries = ".!?。！？;；\n"
+    while start > 0 and text[start - 1] not in boundaries:
+        start -= 1
+    while end < len(text) and text[end] not in boundaries:
+        end += 1
+    return text[start:end]
 USD = re.compile(r"(?:\$|\bUSD\s*)\s*(\d[\d,]*(?:\.\d+)?)\s*([kK])?|(\d+(?:\.\d+)?)\s*(万)?\s*(?:美元|美金)", re.I)
 NO_SPONSORSHIP = re.compile(r"(?:\bno\b|\bdo not\b|\bdon't\b|\bwon't\b|\bnot\b|不需要|无需|不需)[^.!?。；;\n]{0,35}?(?:sponsor(?:ship)?|签证担保|签证赞助)|sponsorship\s+(?:is\s+)?not\s+(?:required|needed)", re.I)
 YES_SPONSORSHIP = re.compile(r"(?:\bneed(?:s)?\b|\brequir(?:e|es)\b|需要|需)[^.!?。；;\n]{0,28}?(?:sponsor(?:ship)?|签证担保|签证赞助)|sponsorship\s+(?:is\s+)?(?:required|needed)", re.I)
@@ -131,12 +161,12 @@ def validate_evidence(text: str, data: Extraction) -> Profile:
     years = None
     if present(data.experience_years):
         candidate = data.experience_years.value
-        mentioned = {float(amount) for amount in YEARS.findall(data.experience_years.quote)}
-        if mentioned == {candidate} and 0 <= candidate <= 80:
+        mentioned = duration_years(data.experience_years.quote)
+        if mentioned == {round(candidate, 2)} and 0 <= candidate <= 80:
             years = candidate
 
     salary = None
-    if present(data.salary_usd):
+    if present(data.salary_usd) and not NON_ANNUAL.search(sentence_of(text, data.salary_usd.quote)):
         mentioned = set()
         for dollars, thousands, chinese_amount, ten_thousands in USD.findall(data.salary_usd.quote):
             if chinese_amount:
