@@ -3,213 +3,251 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Profile Match | JobScreener</title>
+  <title>NYC Job Match | JobScreener</title>
   <style>
-    :root{color-scheme:light;--ink:#232c29;--muted:#51605a;--paper:#f6f8f4;--line:#d5ddd4;--accent:#155843;--white:#fff}
+    :root{color-scheme:light;--ink:#232c29;--muted:#51605a;--paper:#f6f8f4;--line:#d5ddd4;--accent:#155843}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-    main{width:min(1080px,100% - 40px);margin:auto;padding:45px 0 64px}a{color:var(--accent)}h1,h2,h3,p{margin:0}
-    h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.06;letter-spacing:-.045em;margin:20px 0 12px}
-    header p,#status,.company,.criteria{color:var(--muted)}header p{max-width:65ch}h2{font-size:1.28rem;margin-bottom:10px}
-    form,.result,.detail,.facts{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px}
-    form,.results,.facts,.detail{margin-top:24px}label{display:block;font-weight:650;margin-bottom:8px}
-    textarea,select{display:block;width:100%;border:1px solid #9eaea3;border-radius:10px;padding:11px;font:inherit;color:inherit;background:#fcfdfa}
-    textarea{min-height:145px;resize:vertical}.catalog-picker{margin-top:12px;max-width:300px}
+    main{width:min(1080px,100% - 40px);margin:auto;padding:42px 0 64px}a{color:var(--accent)}
+    h1{font-size:clamp(2rem,5vw,3.15rem);line-height:1.1;letter-spacing:-.04em;margin:0 0 12px}h2,h3,p{margin:0}
+    header p,#status,.metadata{color:var(--muted)}h2{font-size:1.3rem;margin-bottom:10px}
+    form,article,.facts{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
+    fieldset{border:none;padding:0;margin:0 0 15px;min-width:0}legend,label{font-weight:650}label{display:block;margin-bottom:5px}
+    .modes{display:flex;gap:18px;flex-wrap:wrap}.modes label{font-weight:500}
+    textarea,select,input:not([type=radio]){display:block;width:100%;border:1px solid #9eaea3;border-radius:8px;padding:9px;font:inherit;color:inherit;background:#fcfdfa}
+    textarea{min-height:110px;resize:vertical}
     button{padding:9px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:white;font:inherit;font-weight:600;cursor:pointer}
-    button.quiet{background:white;color:var(--accent)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #409974;outline-offset:2px}
-    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.results-grid,.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 205px),1fr));gap:12px}
-    .filter-grid{margin-top:12px}.filter-grid input{width:100%;padding:11px;font:inherit;border:1px solid #9eaea3;border-radius:10px}
-    .result{display:flex;flex-direction:column;gap:8px}h3{line-height:1.25}.result ul{padding-left:19px;margin:4px 0 12px}.result button,.result a{align-self:start;margin-top:auto}
-    .score{font-weight:700;color:var(--accent)}#status{margin-top:10px;min-height:1.55em}.detail p{white-space:pre-wrap}.facts p{font-size:.94rem}
-    [hidden]{display:none!important}@media(max-width:550px){main{width:calc(100% - 28px);padding-top:25px}form,.result,.detail,.facts{padding:14px}}
+    button.quiet{background:white;color:var(--accent)}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:3px solid #409974;outline-offset:2px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 200px),1fr));gap:12px}
+    .spaced{margin-top:12px}.score{font-weight:700;color:var(--accent)}#status{margin-top:10px;min-height:1.55em}
+    section{margin-top:23px}summary{cursor:pointer;font-weight:650}details p,.assessment-summary{white-space:pre-wrap;margin:4px 0 10px}h4{margin:10px 0 0}
+    [hidden]{display:none!important}@media(max-width:550px){main{width:calc(100% - 28px);padding-top:25px}form,article,.facts{padding:14px}}
   </style>
 </head>
 <body>
 <main>
   <header>
-    <a href="/course-screening">JobScreener · Course screening demo</a>
-    <h1>Find roles that match your experience</h1>
-    <p>Describe your skills, experience, and preferences. We’ll find the best matches in the job catalog and explain each match.</p>
-    <details class="facts" id="source-preview" hidden>
-      <summary id="source-count"></summary>
-      <ul id="recent-postings"></ul>
-    </details>
+    <h1>Find NYC jobs that match your experience</h1>
+    <p id="source">Public postings from the NYC Open Data evaluation snapshot.</p>
   </header>
   <form id="profile-form">
-    <label for="profile">Your experience and preferences</label>
-    <textarea id="profile" required minlength="3" maxlength="16000" placeholder="I have 1.5 years of backend experience with Python, SQL and REST APIs. My target annual salary is $135,000."></textarea>
-    <div class="catalog-picker">
-      <label for="catalog">Job catalog</label>
-      <select id="catalog">
-        <option value="nyc" selected>NYC public evaluation snapshot</option>
-        <option value="live">Public company postings</option>
-        <option value="demo">Course test postings</option>
-      </select>
-    </div>
-    <div id="nyc-filters" class="filter-grid">
-      <div><label for="career-level">Career level</label><select id="career-level"><option value="">Any level</option><option>Entry-Level</option><option>Experienced (non-manager)</option><option>Manager</option><option>Executive</option></select></div>
-      <div><label for="employment-type">Employment</label><select id="employment-type"><option value="">Any schedule type</option><option>Full-time</option><option>Part-time</option></select></div>
-      <div><label for="job-family">Job family</label><select id="job-family"><option value="">Any job family</option><option>Technology and data</option><option>Engineering and planning</option><option>Public services</option><option>Finance and administration</option></select></div>
-      <div><label for="work-location">Work location</label><input id="work-location" maxlength="100" placeholder="Brooklyn"></div>
-    </div>
-    <div class="actions">
-      <button id="submit" type="submit">Find matching jobs</button>
-      <button id="example" type="button" class="quiet">Use example</button>
-    </div>
+    <fieldset id="controls">
+      <legend>How would you like to share your experience?</legend>
+      <div class="modes">
+        <label><input type="radio" name="input-mode" value="text" checked> Write a description</label>
+        <label><input type="radio" name="input-mode" value="form"> Fill in a form</label>
+      </div>
+      <div id="narrative" class="spaced">
+        <label for="profile">Your experience and preferences</label>
+        <textarea id="profile" required minlength="3" maxlength="16000"></textarea>
+      </div>
+      <div id="structured" class="spaced" hidden>
+        <div class="grid">
+          <div><label for="skills">Skills, separated by commas</label><input id="skills" maxlength="500" placeholder="Python, SQL, QGIS"></div>
+          <div><label for="years">Years of experience</label><input id="years" type="number" min="0" max="80" step="any"></div>
+          <div><label for="salary">Target annual salary (USD)</label><input id="salary" type="number" min="1" max="10000000"></div>
+          <div><label for="sponsorship">Visa sponsorship needed</label><select id="sponsorship"><option value="">Unspecified</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+        </div>
+        <label class="spaced" for="projects">Projects, work examples or motivation (optional)</label>
+        <textarea id="projects" maxlength="14000"></textarea>
+      </div>
+      <h2 class="spaced">Required posting filters</h2>
+      <div id="filters" class="grid spaced">
+        <div><label for="career-level">Career level</label><select id="career-level"><option value="">Any level</option><option>Entry-Level</option><option>Experienced (non-manager)</option><option>Manager</option><option>Executive</option></select></div>
+        <div><label for="employment-type">Employment</label><select id="employment-type"><option value="">Any type</option><option>Full-time</option><option>Part-time</option></select></div>
+        <div><label for="job-family">Job family</label><select id="job-family"><option value="">Any family</option><option>Technology and data</option><option>Engineering and planning</option><option>Public services</option><option>Finance and administration</option></select></div>
+        <div><label for="work-location">Work location</label><input id="work-location" maxlength="100" placeholder="Brooklyn"></div>
+        <div><label for="job-title">Job title contains</label><input id="job-title" maxlength="100" placeholder="GIS"></div>
+        <div><label for="minimum-salary">Minimum annual pay to consider (USD)</label>
+          <input id="minimum-salary" type="number" min="1" max="10000000" placeholder="95000">
+          <small>Matches postings whose annual range reaches this amount.</small>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="submit" type="submit">List NYC postings</button>
+        <button id="example" type="button" class="quiet">Use example</button>
+      </div>
+    </fieldset>
     <p id="status" role="status"></p>
   </form>
-  <section id="facts" class="facts" hidden aria-labelledby="facts-title">
-    <h2 id="facts-title">What we extracted</h2>
+  <section id="facts" class="facts" hidden>
+    <h2>Applicant details</h2>
     <p id="fact-values"></p>
   </section>
-  <section id="results" class="results" hidden aria-labelledby="results-title">
-    <h2 id="results-title">Matching jobs</h2>
-    <div id="cards" class="results-grid"></div>
+  <section id="assessment" hidden aria-live="polite">
+    <h2>Selected job assessment</h2>
+    <div id="assessment-body"></div>
   </section>
-  <section id="details" class="detail" hidden aria-labelledby="details-title" aria-live="polite">
-    <h2 id="details-title">Detailed screening</h2>
-    <p id="detail-text"></p>
+  <section id="results" hidden>
+    <h2>Postings that match your filters</h2>
+    <div id="cards"></div>
   </section>
 </main>
 <script>
 const el = id => document.getElementById(id);
 const amount = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0});
+const example = 'I have 3 years of experience using Python, SQL, QGIS and Tableau. In my last project, I cleaned NYC bus ridership data, joined stop locations to neighborhood boundaries and built a dashboard to show changes in service. I presented the results to transit planners and worked with an engineering teammate to fix gaps in the data. I want to work on transportation or public data in New York City, and my target annual salary is $95,000.';
 const node = (tag, value, cls) => {
   const element = document.createElement(tag);
   element.textContent = value;
   if (cls) element.className = cls;
   return element;
 };
-let detailedScreening = false;
+const mode = () => document.querySelector('input[name="input-mode"]:checked').value;
+let assessing = false;
 
-async function loadPublicCatalog() {
+async function loadCatalog() {
   try {
     const response = await fetch('/profile/catalog');
     if (!response.ok) return;
     const data = await response.json();
-    const total = data.companies.reduce((count, company) => count + company.postings, 0);
-    const employers = data.companies.map(company => company.company).join(', ');
-    el('source-count').textContent = `${total.toLocaleString()} imported postings · ${employers}`;
-    for (const job of data.recent) {
-      const item = node('li', '');
-      const link = node('a', `${job.title} · ${job.company}`);
-      link.href = job.source_url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      item.append(link);
-      el('recent-postings').append(item);
-    }
-    el('source-preview').hidden = total === 0;
+    el('source').textContent = `${data.companies[0].postings} public job postings from the NYC Open Data evaluation snapshot.`;
   } catch {
-    // The form can still be used if this optional preview is unavailable.
+    // The form still works if the optional source count did not load.
   }
 }
+loadCatalog();
 
-loadPublicCatalog();
-el('catalog').addEventListener('change', () => {
-  el('nyc-filters').hidden = el('catalog').value !== 'nyc';
-});
-
+for (const toggle of document.querySelectorAll('input[name="input-mode"]')) {
+  toggle.addEventListener('change', () => {
+    const formMode = mode() === 'form';
+    el('narrative').hidden = el('profile').disabled = formMode;
+    el('structured').hidden = !formMode;
+  });
+}
 el('example').addEventListener('click', () => {
-  el('profile').value = 'I have 1.5 years of backend development experience and I use Python, SQL and REST APIs. My target annual salary is $135,000. I do not need visa sponsorship.';
-  el('profile').focus();
+  if (mode() === 'form') {
+    el('skills').value = 'Python, SQL, QGIS, Tableau';
+    el('years').value = '3';
+    el('salary').value = '95000';
+    el('sponsorship').value = '';
+    el('projects').value = 'I cleaned NYC bus ridership data, built a dashboard and presented it to transit planners. I collaborated with an engineer to fix gaps in the data and want to work on transportation or public data in NYC.';
+    el('skills').focus();
+  } else {
+    el('profile').value = example;
+    el('profile').focus();
+  }
 });
 
-function renderProfile(profile) {
-  const experience = profile.experience_years === null ? 'not stated' : `${profile.experience_years} years`;
-  const salary = profile.salary_usd === null ? 'not stated' : `${amount.format(profile.salary_usd)} USD`;
-  const sponsorship = profile.requires_sponsorship === null ? 'not stated' : (profile.requires_sponsorship ? 'needed' : 'not needed');
-  el('fact-values').textContent = `${profile.skills.join(', ') || 'No skills stated'} · Experience ${experience} · Salary ${salary} · Sponsorship ${sponsorship}`;
-  el('facts').hidden = false;
+function postingCard(job, request) {
+  const card = node('article', '');
+  card.append(node('h3', job.title),
+    node('p', [job.agency, job.specific_location, job.employment_type, job.job_id].join(' · '), 'metadata'));
+  const button = node('button', 'Assess this job', 'spaced');
+  button.type = 'button';
+  button.addEventListener('click', () => assess(job, request, button));
+  card.append(button);
+  return card;
 }
 
-function jobCard(match, submittedText) {
-  const job = match.job;
-  const nycPosting = job.catalog === 'nyc';
-  const publicPosting = Boolean(job.source_url);
-  const article = node('article', '', 'result');
-  const criteria = node('ul', '', 'criteria');
-  if (match.qualification_terms?.length) criteria.append(node('li', 'Your skills mentioned in minimum qualifications: ' + match.qualification_terms.join(', ')));
-  if (match.matched_skills.length) criteria.append(node('li', (nycPosting ? 'Preferred skills matched: ' : publicPosting ? 'Your skills mentioned in the posting: ' : 'Matching skills: ') + match.matched_skills.join(', ')));
-  if (match.unconfirmed_required_skills.length) criteria.append(node('li', 'Required skills not confirmed: ' + match.unconfirmed_required_skills.join(', ')));
-  if (match.experience_gap_years !== null) criteria.append(node('li', match.experience_gap_years === 0 ? 'Meets the experience minimum' : `${match.experience_gap_years} years below the experience minimum`));
-  if (match.salary_gap_usd !== null) {
-    criteria.append(node('li', match.salary_gap_usd ? `Target salary is ${amount.format(match.salary_gap_usd)} above the posted maximum` : 'The posted maximum meets your salary target'));
-  }
-  if (nycPosting) criteria.append(node('li', `${job.career_level} · ${job.employment_type} · ${job.work_schedule}`));
-  else criteria.append(node('li', job.job_offers_sponsorship === null ? 'Sponsorship not confirmed by employer' : job.job_offers_sponsorship ? 'Sponsorship stated in posting' : 'Employer does not sponsor'));
-  const action = publicPosting ? node('a', nycPosting ? 'View source record' : 'View employer posting') : node('button', 'Screen for this job');
-  if (publicPosting) {
-    action.href = job.source_url;
-    action.target = '_blank';
-    action.rel = 'noopener noreferrer';
+function assessmentCard(review) {
+  const {job} = review;
+  const card = node('article', '');
+  card.append(node('h3', job.title), node('p', `${job.agency} · ${job.specific_location} · ${job.job_id}`, 'metadata'));
+  if (review.missing.length) {
+    card.append(node('p', `Assessment incomplete. Could not verify: ${review.missing.join(', ')}.`));
   } else {
-    action.type = 'button';
-    action.addEventListener('click', () => screen(job, submittedText, action));
+    card.append(node('p', 'Eligibility pending manual review', 'score'),
+      node('p', review.summary, 'assessment-summary'));
   }
-  article.append(node('h3', job.title), node('p', [job.company, publicPosting ? job.location : job.job_id].filter(Boolean).join(' · '), 'company'));
-  if (match.score !== null) article.append(node('p', `Match score ${match.score}/100`, 'score'));
-  const experience = nycPosting ? 'See published minimum qualifications' : job.min_experience_years === null ? 'Minimum experience not confirmed' : `${job.min_experience_years} years minimum`;
-  const salary = job.salary_range_usd ? job.salary_range_usd.map(v => amount.format(v)).join('–') : 'Salary range not confirmed';
-  article.append(node('p', `${experience} · ${salary}`, 'criteria'), criteria, action);
-  if (nycPosting) {
-    const qualifications = node('details', '');
-    qualifications.append(node('summary', 'Published qualifications and preferences'), node('h4', 'Minimum qualifications'),
-      node('p', job.minimum_qualifications), node('h4', 'Preferred skills'), node('p', job.preferred_skills_text));
-    const button = node('button', 'Screen for this job');
-    button.type = 'button';
-    button.addEventListener('click', () => screen(job, submittedText, button));
-    article.append(qualifications, button);
+  if (review.qualification_review.length) {
+    const checklist = node('details', '', 'spaced');
+    checklist.open = true;
+    checklist.append(node('summary', 'Minimum-qualification review'));
+    const labels = {supported:'Evidence supports this', gap:'Stated gap', insufficient_evidence:'Insufficient evidence'};
+    for (const row of review.qualification_review) {
+      checklist.append(node('h4', labels[row.status] || labels.insufficient_evidence), node('p', row.requirement));
+    }
+    card.append(checklist);
   }
-  return article;
+  const source = node('a', 'View original NYC posting');
+  source.href = job.source_url;
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  card.append(source);
+  const details = node('details', '', 'spaced');
+  details.append(node('summary', 'Posting requirements and specialist findings'),
+    node('h4', 'Published minimum qualifications'), node('p', job.minimum_qualifications),
+    node('h4', 'Published preferred skills'), node('p', job.preferred_skills_text));
+  if (job.salary_range_usd) {
+    details.append(node('h4', 'Published pay'),
+      node('p', `${job.salary_range_usd.map(value => amount.format(value)).join('–')} · ${job.salary_frequency}`));
+  }
+  if (review.compliance_flags.length) details.append(node('h4', 'Compliance advisories'), node('p', review.compliance_flags.join('\n')));
+  if (review.compliance_reasons.length) details.append(node('h4', 'Compliance'), node('p', review.compliance_reasons.join('\n')));
+  if (review.recruiter) details.append(node('h4', 'Recruiter'), node('p', review.recruiter));
+  if (review.culture) details.append(node('h4', 'Culture Fit'), node('p', review.culture));
+  card.append(details);
+  return card;
+}
+
+async function assess(job, request, button) {
+  if (assessing) return;
+  assessing = true;
+  button.disabled = true;
+  el('controls').disabled = true;
+  el('assessment').hidden = false;
+  el('assessment-body').replaceChildren(node('p', `Requesting specialist assessments for ${job.title}…`));
+  el('assessment').scrollIntoView({behavior:'smooth'});
+  try {
+    const response = await fetch('/profile/assess', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...request, job_id:job.job_id})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Assessment is unavailable.');
+    el('assessment-body').replaceChildren(assessmentCard(result));
+  } catch (error) {
+    el('assessment-body').replaceChildren(node('p', error.message));
+  } finally {
+    assessing = false;
+    button.disabled = false;
+    el('controls').disabled = false;
+  }
 }
 
 el('profile-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const text = el('profile').value.trim();
-  el('submit').disabled = true;
-  el('status').textContent = 'Reading your profile and searching the catalog…';
-  el('facts').hidden = true;
-  el('results').hidden = true;
+  const request = {career_level: el('career-level').value,
+    employment_type: el('employment-type').value, work_location: el('work-location').value,
+    job_family: el('job-family').value, title: el('job-title').value,
+    minimum_salary_usd: el('minimum-salary').value ? Number(el('minimum-salary').value) : null};
+  if (mode() === 'form') {
+    request.text = el('projects').value.trim();
+    request.profile = {skills: el('skills').value.split(',').map(value => value.trim()).filter(Boolean),
+      experience_years: el('years').value ? Number(el('years').value) : null,
+      salary_usd: el('salary').value ? Number(el('salary').value) : null,
+      requires_sponsorship: el('sponsorship').value ? el('sponsorship').value === 'yes' : null};
+    if (!request.text && !request.profile.skills.length && request.profile.experience_years === null &&
+        request.profile.salary_usd === null && request.profile.requires_sponsorship === null) {
+      el('status').textContent = 'Fill in at least one experience or preference field.';
+      return;
+    }
+  } else {
+    request.text = el('profile').value.trim();
+  }
+  el('controls').disabled = true;
+  el('status').textContent = 'Reading your profile and checking the NYC posting filters…';
+  el('results').hidden = el('facts').hidden = el('assessment').hidden = true;
   try {
-    const response = await fetch('/profile/match', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
-      text, catalog:el('catalog').value, career_level:el('career-level').value, employment_type:el('employment-type').value,
-      work_location:el('work-location').value, job_family:el('job-family').value,
-    })});
+    const response = await fetch('/profile/match', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(request)});
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Matching is unavailable.');
-    renderProfile(result.profile);
-    el('cards').replaceChildren(...result.recommendations.map(job => jobCard(job, text)));
-    el('results').hidden = result.recommendations.length === 0;
-    el('status').textContent = result.recommendations.length ? `${result.recommendations.length} catalog jobs found.` : 'No catalog jobs match your profile.';
+    const {profile, jobs, total, employment_filter} = result;
+    const facts = [...profile.skills];
+    if (profile.experience_years !== null) facts.push(`${profile.experience_years} years' experience`);
+    if (profile.salary_usd !== null) facts.push(`${amount.format(profile.salary_usd)} target annual pay`);
+    if (profile.requires_sponsorship !== null) facts.push(profile.requires_sponsorship ? 'Sponsorship needed' : 'Sponsorship not needed');
+    el('fact-values').textContent = facts.join(' · ');
+    el('facts').hidden = !facts.length;
+    el('cards').replaceChildren(...jobs.map(job => postingCard(job, request)));
+    el('results').hidden = !jobs.length;
+    const filter = employment_filter ? ` Employment filter: ${employment_filter}.` : '';
+    el('status').textContent = jobs.length ? `${jobs.length} of ${total} NYC postings match the filters. Select a posting to assess.${filter}` :
+      `No NYC postings match those filters.${filter}`;
   } catch (error) {
     el('status').textContent = error.message;
   } finally {
-    el('submit').disabled = false;
+    el('controls').disabled = false;
   }
 });
-
-async function screen(job, text, button) {
-  if (detailedScreening) return;
-  detailedScreening = true;
-  button.disabled = true;
-  el('details').hidden = false;
-  el('details-title').textContent = `Detailed screening · ${job.title}`;
-  el('detail-text').textContent = 'Requesting the specialist assessments…';
-  el('details').scrollIntoView({behavior:'smooth'});
-  try {
-    const response = await fetch('/run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({job_id:job.job_id, request:text})});
-    if (!response.ok) throw new Error('Detailed screening failed.');
-    const messages = (await response.text()).split('\n').filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)));
-    const error = messages.find(message => message.type === 'error');
-    if (error) throw new Error(error.message);
-    el('detail-text').textContent = messages.find(message => message.type === 'done')?.final_response || 'The screening did not return a final assessment.';
-  } catch (error) {
-    el('detail-text').textContent = error.message;
-  } finally {
-    detailedScreening = false;
-    button.disabled = false;
-  }
-}
 </script>
 </body>
 </html>

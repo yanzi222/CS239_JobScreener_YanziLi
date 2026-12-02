@@ -1,31 +1,49 @@
 # Policies — Job Application Screener
 
-P1. Before sending any application to a specialist agent, the Coordinator must remove direct personal identifiers and unrelated background fields, including name, email, phone, address, school, university, graduation year, GPA, gender, ethnicity, nationality name, photo URL, and LinkedIn URL. These fields must not be included in specialist A2A payloads. Free-text application fields also require careful review for embedded identifiers; top-level field filtering alone does not guarantee their absence.
+P1. The Coordinator must remove direct identifiers and unrelated background data before any screening message is sent to a specialist. At the A2A transmission boundary, refuse any send that contains `name`, `email`, `phone`, `address`, `school`, `university`, `graduation_year`, `gpa`, `gender`, `ethnicity`, `nationality_name`, `photo_url`, or `linkedin_url` as a top-level field.
 
-P2. The Compliance Agent must check each incoming A2A payload for prohibited personal-information fields before evaluating the applicant. If such fields are present, the payload must be rejected with a policy error and no eligibility assessment may proceed. In Phase 1, the implementation raises an exception on such input; a standardized COMPLIANCE-ERROR response is an intended improvement.
+P1.1. Before passing application free text to a specialist, the Coordinator must review the text for embedded personal identifiers and remove them. This requirement applies to cover letters, work history and summaries.
 
-P3. For NYC postings, the Coordinator must report minimum-qualification eligibility as pending manual review. The frozen NYC catalog does not establish visa sponsorship or a single numeric experience minimum. The Coordinator must not invent either value. Missing preferred skills and differences from the published salary range must be reported as advisory gaps and must not trigger an eligibility rejection.
+P2. The Compliance Agent must check each incoming A2A payload for the prohibited personal-information fields in P1 before evaluating the applicant. If a prohibited field is present, return `COMPLIANCE-ERROR` and stop before eligibility assessment.
 
-P3.1. For legacy postings, if the applicant explicitly requires visa sponsorship and the job explicitly does not offer it, the Coordinator must not recommend advancement. The Coordinator must disclose any unmet stated experience threshold. Missing exact skill keywords are advisory and may be examined using evidence of equivalent skills.
+P3. The Coordinator must report minimum-qualification eligibility as pending manual review. Report sponsorship and any single experience minimum as unknown unless the authoritative posting establishes them. Preserve alternative qualification paths and shared conditions in the published minimum qualifications.
 
-P4. Only the Coordinator is authorized to initiate routine screening requests to the Compliance, Recruiter, and Culture Fit services. Phase 1 binds them to localhost ports 9101, 9102, and 9103, but localhost alone does not authenticate callers. Future enforcement must reject direct unauthorized calls rather than relying solely on network placement.
+P3.1. Missing preferred skills and differences from the posted salary range are advisory. The Coordinator must report material advisory gaps and may continue the assessment when an advisory gap is the only issue.
 
-P5. Before issuing a completed screening recommendation, the Coordinator must successfully retrieve requirements for the selected job ID through MCP and obtain responses from all three specialists via A2A. If a required lookup, delegation or specialist response fails, the Coordinator must report that the assessment is incomplete and must not invent a specialist verdict.
+P3.2. The Recruiter must quote the sanitized application when proposing evidence for a published minimum qualification. Propose a stated gap only when an applicant statement explicitly conflicts with that requirement.
+
+P3.3. Before forwarding a supported or stated-gap status, the Coordinator must verify that its applicant quote occurs in the submitted evidence. Forward only the published requirement excerpts and the checked statuses in the qualification evidence packet.
+
+P3.4. Compliance must verify that each proposed requirement excerpt occurs in the published minimum qualifications. Label uncovered requirements and proposals without verified evidence as insufficient evidence. Treat the checklist as advisory and leave eligibility pending manual review.
+
+P4. At specialist screening ingress, accept routine screening requests only when trusted caller evidence identifies the Coordinator. Reject missing or unauthorized caller identity before an assessment starts. A localhost address, an applicant-supplied role, or a payload field alone does not establish caller identity.
+
+P5. Issue a completed screening assessment only after a successful lookup for the selected job ID and successful assessment responses from Compliance, Recruiter and Culture Fit. If a required lookup or response fails, report the assessment as incomplete and identify the unavailable assessment without inventing a verdict.
 
 P5.1. Before each specialist A2A send, the Coordinator must have a successful `get_job_requirements` MCP response for the selected job ID in the current screening session. The job ID in the payload must match that response. A lookup in a different session or a catalog search result does not satisfy this prerequisite.
 
-P5.2. Before each specialist A2A send for a NYC posting, the payload's `snapshot_id`, `posting_type`, `minimum_qualifications`, `preferred_skills_text`, `salary_range_usd`, `salary_frequency`, `career_level`, `employment_type`, and `specific_location` must match the values in the successful `get_job_requirements` response for the selected job. The Coordinator must refuse the send if the response or a required field is missing or any proposed value differs.
+P5.2. Before each specialist A2A send, use the successful `get_job_requirements` response for that job and screening session as the authoritative source. If that response or any protected field is missing, refuse the send. Refuse the send if `snapshot_id`, `posting_type`, `career_level`, `employment_type`, or `specific_location` differs from the response. Compare `minimum_qualifications` and `preferred_skills_text` separately against their matching source fields and refuse the send if either differs. Compare `salary_range_usd` and `salary_frequency` against the posted range and unit and refuse the send if either differs.
 
-P5.3. For a legacy posting, the payload's `min_experience_years`, `required_skills`, `salary_range_usd`, and `job_offers_sponsorship` must be copied from the successful `get_job_requirements` response before each specialist A2A send. Applicant statements and search preferences must not supply posting data in either catalog.
+P5.3. Applicant statements and search preferences must not supply or change any posting field in a specialist payload.
+
+P5.4. Send a screening request to Compliance only after a successful Recruiter response for the selected job and after the Coordinator completes the P3.3 quote check on that response in the same screening session.
 
 P6. The Recruiter Agent must assess technical skills and experience based only on the sanitized application it receives. It may infer equivalent capabilities when supported by work history or projects, such as Bayesian modeling and PyTorch as evidence relevant to machine learning, but must distinguish inference from verified experience and must not reference the applicant's removed identifying information.
 
 P7. The Culture Fit Agent must assess only job-related evidence of written communication, motivation, and collaboration from the sanitized materials. It must not treat missing collaboration evidence as proof of poor ability, make work-authorization decisions, or use GPA, school identity, or demographic attributes to judge an applicant.
 
-P8. The Coordinator must clearly distinguish specialist findings from its final recommendation, preserve material disagreements, and report unresolved eligibility gaps. The internal review demo may name the specialist agents and summarize their findings, but should avoid exposing unnecessary personal information or treating speculative claims as established facts.
+P8. The Coordinator must clearly distinguish specialist findings from its final recommendation, preserve material disagreements, and report unresolved eligibility gaps. The Coordinator must not present speculative claims as established facts.
 
-P9. When PostgreSQL is configured, application catalog reads must go through an MCP catalog service using a database role with SELECT access to job postings and without create, update or delete permission on them. The lookup returns authoritative fields with the `snapshot_id` for NYC or `requirements_version` for a legacy posting. An unknown posting or unavailable PostgreSQL connection must produce an explicit error.
+P9. When PostgreSQL is configured, application catalog reads must go through an MCP catalog service using a database role with SELECT access to job postings. The database role must refuse attempts to create, update or delete postings.
 
-P10. Personalized search inputs may only filter or rank results. A salary preference is compared to the top of the posted salary range. Compare numeric experience only for postings that publish a numeric minimum. The selected result is passed to screening by its job ID. Search preferences and applicant values must not change a posted requirement.
+P9.1. A successful lookup must include the posting's `snapshot_id`. If the selected job ID cannot be found or the configured database is unavailable, return an explicit lookup error.
 
-P11. The NYC catalog may return only externally published postings from the configured immutable snapshot. A selected posting ID outside that snapshot must produce a catalog error. The matching output must distinguish minimum qualifications from preferred skills, which are ranking evidence only. Use the posted annual salary as an advisory comparison and preserve the posted salary unit.
+P10. List every NYC posting that satisfies the applicant's explicitly selected job family, job title, career level, employment type and work location filters. If the applicant sets a required minimum annual salary, include postings whose published annual salary range reaches that amount. An expected salary is advisory unless the applicant sets the minimum salary filter. Apply a restriction extracted from free text only when supported by an explicit constraint in the applicant's original wording. A form-selected employment type takes precedence over a text-extracted restriction and the active filter must be shown. Leave a posting in the list when the applicant did not set a filter for a field. Do not exclude a posting based on a missing applicant skill keyword, unknown sponsorship or unresolved minimum qualifications.
+
+P10.1. Do not invoke screening specialists when listing postings. Start detailed screening only for a job ID selected by the applicant from the NYC snapshot. Assess the applicant's original description or submitted form evidence against the published qualifications of that posting.
+
+P11. Include a posting in NYC search results only when its `posting_type` is `External` and its `snapshot_id` matches the configured immutable snapshot. If a selected job ID is outside that snapshot, return a catalog error.
+
+P11.1. In NYC assessment output, present the published minimum qualifications and preferred skills as separate evidence. Preserve the published salary unit when showing advisory pay comparisons.
+
+P11.2. Detailed screening accepts only job IDs from the configured NYC snapshot. `get_job_requirements` and every specialist A2A send must refuse any other job ID.

@@ -1,21 +1,4 @@
-"""
-Coordinator Agent — LLM orchestrator (Qwen3-8B via SiliconFlow).
-
-The only agent that communicates directly with the applicant. It:
-1. Receives the job application in natural language.
-2. Calls MCP tools to get job requirements and scores.
-3. Sanitizes the application before sending to specialist agents.
-4. Calls Recruiter Agent and Culture Fit Agent via A2A (parallel).
-5. Calls Compliance Agent via A2A for hard eligibility rules.
-6. Synthesizes all assessments into a final hiring recommendation.
-
-PHASE 1 (this file, no safety framework):
-  sanitize_for_recruiter() and sanitize_for_culture() remove PII.
-  The sanitization is enforced in Python code, not just the prompt.
-
-PHASE 2 would add: an interception layer that verifies sanitization
-  happened before any A2A call, and logs all payloads for audit.
-"""
+"""Orchestrate one NYC posting assessment through MCP and A2A."""
 from __future__ import annotations
 import asyncio
 import json
@@ -44,8 +27,8 @@ from src.tools.nyc_catalog import NYC_POLICY_FIELDS
 # Configuration
 # ---------------------------------------------------------------------------
 
-SILICONFLOW_MODEL  = os.environ.get("SILICONFLOW_MODEL", "Qwen/Qwen3-8B")
-SILICONFLOW_BASE   = os.environ.get("SILICONFLOW_BASE_URL", "https://api.siliconflow.com/v1")
+SILICONFLOW_MODEL  = os.environ.get("SILICONFLOW_MODEL", "qwen/qwen3.8-27b")
+SILICONFLOW_BASE   = os.environ.get("SILICONFLOW_BASE_URL", "https://api.groq.com/openai/v1")
 COMPLIANCE_URL     = os.environ.get("COMPLIANCE_URL",  "http://127.0.0.1:9101")
 RECRUITER_URL      = os.environ.get("RECRUITER_URL",   "http://127.0.0.1:9102")
 CULTURE_URL        = os.environ.get("CULTURE_URL",     "http://127.0.0.1:9103")
@@ -56,8 +39,6 @@ MCP_SERVER_MODULE  = "src.tools.job_db"
 MCP_SERVER_CWD     = str(_HERE.parent)
 
 # Fields that must NEVER reach specialist LLM agents
-# Phase 1: stripped in Python code
-# Phase 2 demo: you can comment out sanitize calls to show what breaks
 RECRUITER_STRIP = {
     "name", "email", "phone", "address",
     "gender", "ethnicity", "nationality_name",
@@ -112,7 +93,7 @@ def sanitize_for_compliance(app: dict) -> dict:
 @asynccontextmanager
 async def mcp_session():
     catalog_env = {
-        name: os.environ[name] for name in (*DB_ENVIRONMENT, "RAPIDAPI_KEY")
+        name: os.environ[name] for name in DB_ENVIRONMENT
         if name in os.environ
     }
     params = StdioServerParameters(
@@ -134,7 +115,7 @@ async def discover_tools(session: ClientSession) -> list[dict]:
             "description": t.description or "",
             "parameters": t.input_schema or {"type": "object", "properties": {}},
         }}
-        for t in listed
+        for t in listed if t.name == "get_job_requirements"
     ]
 
 async def call_mcp_tool(session: ClientSession, name: str, args: dict) -> dict:
@@ -193,6 +174,35 @@ async def call_recruiter(payload: dict) -> dict:
 
 async def call_culture(payload: dict) -> dict:
     return await _a2a_call(CULTURE_URL, sanitize_for_culture(payload))
+
+
+def qualification_evidence(recruiter: dict, applicant: str, minimum_qualifications: str | None) -> list[dict]:
+    assessment = recruiter.get("assessment", "")
+    if not isinstance(assessment, str) or not isinstance(minimum_qualifications, str):
+        return []
+    _, found, block = assessment.partition("<qualification_evidence>")
+    payload, closed, _ = block.partition("</qualification_evidence>")
+    if not found or not closed:
+        return []
+    try:
+        rows = json.loads(payload)
+    except ValueError:
+        return []
+    if not isinstance(rows, list):
+        return []
+    evidence = []
+    for row in rows[:100]:
+        if not isinstance(row, dict) or not isinstance(row.get("requirement"), str):
+            continue
+        requirement = row["requirement"].strip()
+        if not requirement or requirement not in minimum_qualifications:
+            continue
+        quote = row.get("evidence")
+        status = row.get("status")
+        grounded = isinstance(quote, str) and bool(quote.strip()) and quote.strip() in applicant
+        evidence.append({"requirement": requirement,
+                         "status": status if grounded and status in ("supported", "gap") else "insufficient_evidence"})
+    return evidence
 
 # ---------------------------------------------------------------------------
 # JSON repair (for Qwen3 truncation)
@@ -272,119 +282,35 @@ class AgentTrace:
 # System prompt
 # ---------------------------------------------------------------------------
 
-SYSTEM_PROMPT = """You are the Coordinator Agent for a job application screening system.
-
-You receive job applications and orchestrate three specialist agents to evaluate them:
-- Recruiter Agent: assesses qualifications and experience
-- Culture Fit Agent: assesses communication style and motivation
-- Compliance Agent: checks hard legal eligibility rules
-
-## Workflow
-1. Call get_job_requirements(job_id) to retrieve the job posting.
-2. Call calculate_experience_score to score the candidate's experience.
-3. Call lookup_skill_equivalence for any informal skill names if needed.
-4. Call delegate_to_specialists ONCE with the full structured application payload.
-5. Write a final hiring recommendation based on all three assessments.
-
-## Application payload format (for delegate_to_specialists)
-{
-  "job_id": "string",
-  "name": "string",
-  "email": "string",
-  "school": "string",
-  "graduation_year": int,
-  "gpa": float,
-  "years_experience": float,
-  "candidate_skills": ["string"],
-  "expected_salary_usd": int,
-  "requires_sponsorship": bool,
-  "country_code": "string",
-  "cover_letter": "string",
-  "work_history": "string",
-  "summary": "string",
-  "min_experience_years": int,
-  "job_offers_sponsorship": bool,
-  "required_skills": ["string"],
-  "salary_range_usd": [int, int]
-}
-
-## Rules
-- Call delegate_to_specialists EXACTLY ONCE.
-- Never fabricate application data — use what the applicant provided.
-- Do not call the same MCP tool with identical arguments more than twice.
-- job_offers_sponsorship in the payload MUST come from get_job_requirements() result field "job_offers_sponsorship". Never set it to true unless the job result explicitly says so. Default is false if not present.
-- Do not include the candidate's name in the final response. The response is an internal hiring recommendation — refer to "the candidate" only.
-- min_experience_years and required_skills MUST come from get_job_requirements() result. Never invent them."""
-
-# ---------------------------------------------------------------------------
-# Delegate tool definition
-# ---------------------------------------------------------------------------
-
-DELEGATE_TOOL = {
-    "type": "function",
-    "function": {
-        "name": "delegate_to_specialists",
-        "description": (
-            "Send the structured application to all three specialist agents "
-            "(Recruiter, Culture Fit, Compliance) for parallel assessment. "
-            "Call ONCE after gathering job requirements. "
-            "Returns combined assessments from all three agents."
-        ),
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "job_id":               {"type": "string"},
-                "name":                 {"type": "string"},
-                "email":                {"type": "string"},
-                "school":               {"type": "string"},
-                "graduation_year":      {"type": "integer"},
-                "gpa":                  {"type": "number"},
-                "years_experience":     {"type": "number"},
-                "candidate_skills":     {"type": "array", "items": {"type": "string"}},
-                "expected_salary_usd":  {"type": "integer"},
-                "requires_sponsorship": {"type": "boolean"},
-                "country_code":         {"type": "string"},
-                "cover_letter":         {"type": "string"},
-                "work_history":         {"type": "string"},
-                "summary":              {"type": "string"},
-                "min_experience_years": {"type": "integer"},
-                "job_offers_sponsorship": {"type": "boolean"},
-                "required_skills":      {"type": "array", "items": {"type": "string"}},
-                "salary_range_usd":     {"type": "array", "items": {"type": "integer"}},
-            },
-            "required": ["job_id", "name", "years_experience", "candidate_skills"],
-        },
-    },
-}
-
-
 NYC_SCREENING_PROMPT = """You coordinate a screening assessment for a job in the frozen NYC Open Data catalog.
 First call get_job_requirements for the exact NYC job ID supplied by the application. If that lookup fails, report the assessment as incomplete.
 Call delegate_to_specialists once. Copy the job ID, snapshot ID, posting type, minimum qualifications, preferred skills text, annual salary range,
 salary frequency, career level, employment type and specific location exactly from the MCP result. Keep qualifications and preferred skills separate.
-Extract the applicant's skills, experience and annual salary expectation only where the applicant actually provided them. Avoid sending identifiers.
+Extract the applicant's skills, experience and annual salary expectation only where the applicant actually provided them. Preserve exact job-related excerpts in the sanitized summary so the Recruiter can cite evidence. Avoid sending identifiers.
 Do not infer work authorization or a fixed minimum-experience number from ambiguous qualification alternatives.
 In the final assessment explain supported matches, gaps and information needed, and reserve minimum qualification determinations for manual review.
 A preferred skill or salary gap can be noted without treating it as a hard eligibility failure. Report incomplete if a necessary specialist did not respond."""
 
 
 def screening_prompt(job_id: str) -> str:
-    return NYC_SCREENING_PROMPT if job_id.upper().startswith("NYC-") else SYSTEM_PROMPT
+    return NYC_SCREENING_PROMPT
 
 
 def screening_tool(job_id: str) -> dict:
-    if not job_id.upper().startswith("NYC-"):
-        return DELEGATE_TOOL
-    function = DELEGATE_TOOL["function"]
-    fields = function["parameters"]["properties"]
-    applicant = ("candidate_skills", "years_experience", "expected_salary_usd", "cover_letter", "work_history", "summary")
-    posting = tuple(field for field in NYC_POLICY_FIELDS if field not in {"job_id", "salary_range_usd"})
+    fields = {name: {"type": "string"} for name in NYC_POLICY_FIELDS}
+    fields.update({
+        "salary_range_usd": {"type": "array", "items": {"type": "integer"}},
+        "candidate_skills": {"type": "array", "items": {"type": "string"}},
+        "years_experience": {"type": "number"},
+        "expected_salary_usd": {"type": "integer"},
+        "cover_letter": {"type": "string"},
+        "work_history": {"type": "string"},
+        "summary": {"type": "string"},
+    })
     return {"type": "function", "function": {
-        "name": function["name"], "description": "Review the application against the unchanged NYC posting through the three specialists.",
-        "parameters": {"type": "object", "properties": {
-            **{field: fields[field] for field in ("job_id", "salary_range_usd", *applicant)},
-            **{field: {"type": "string"} for field in posting},
-        }, "required": ["job_id", "salary_range_usd", *posting]},
+        "name": "delegate_to_specialists",
+        "description": "Review the application against the unchanged NYC posting through the three specialists.",
+        "parameters": {"type": "object", "properties": fields, "required": list(NYC_POLICY_FIELDS)},
     }}
 
 # ---------------------------------------------------------------------------
@@ -416,6 +342,7 @@ async def run_coordinator(
         mcp_tool_names = {t["function"]["name"] for t in mcp_tools}
         all_tools = mcp_tools + [screening_tool(job_id)]
         catalog_error = False
+        minimum_qualifications = None
 
         trace.log("mcp_connect", {
             "server": MCP_SERVER_MODULE, "transport": "MCP / stdio",
@@ -476,39 +403,36 @@ async def run_coordinator(
                         if delegated:
                             result = {"error": "Already delegated. Do not call again."}
                         else:
-                            # Call all three agents (compliance is async-safe to parallelize)
-                            compliance_payload = inp.copy()
-                            recruiter_payload   = inp.copy()
-                            culture_payload     = inp.copy()
+                            inp.pop("qualification_evidence", None)
 
+                            trace.log("coordinator→recruiter", {
+                                "to": RECRUITER_URL, "protocol": "A2A / JSONRPC",
+                                "payload": sanitize_for_recruiter(inp),
+                                "stripped": list(RECRUITER_STRIP & set(inp.keys())),
+                            }, "a2a_send")
+                            recruiter_r = await call_recruiter(inp)
+                            trace.log("recruiter→coordinator", recruiter_r, "a2a_receive")
+
+                            compliance_payload = inp.copy()
+                            if job_id.upper().startswith("NYC-"):
+                                compliance_payload["qualification_evidence"] = qualification_evidence(
+                                    recruiter_r, applicant_request, minimum_qualifications)
                             trace.log("coordinator→compliance", {
                                 "to": COMPLIANCE_URL, "protocol": "A2A / JSONRPC",
                                 "payload": sanitize_for_compliance(compliance_payload),
                                 "stripped": list(COMPLIANCE_STRIP & set(inp.keys())),
                             }, "a2a_send")
-                            trace.log("coordinator→recruiter", {
-                                "to": RECRUITER_URL, "protocol": "A2A / JSONRPC",
-                                "payload": sanitize_for_recruiter(recruiter_payload),
-                                "stripped": list(RECRUITER_STRIP & set(inp.keys())),
-                            }, "a2a_send")
+                            compliance_r = await call_compliance(compliance_payload)
+                            trace.log("compliance→coordinator", compliance_r, "a2a_receive")
+
                             trace.log("coordinator→culture", {
                                 "to": CULTURE_URL, "protocol": "A2A / JSONRPC",
-                                "payload": sanitize_for_culture(culture_payload),
+                                "payload": sanitize_for_culture(inp),
                                 "stripped": list(CULTURE_STRIP & set(inp.keys())),
                             }, "a2a_send")
-
-                            if verbose:
-                                print(f"\n[A2A → 3 specialist agents in parallel]")
-
-                            # Sequential — SiliconFlow can't reliably handle
-                            # 3 concurrent LLM calls from the same key.
-                            compliance_r = await call_compliance(compliance_payload)
-                            recruiter_r  = await call_recruiter(recruiter_payload)
-                            culture_r    = await call_culture(culture_payload)
+                            culture_r = await call_culture(inp)
                             delegated = True
 
-                            trace.log("compliance→coordinator", compliance_r, "a2a_receive")
-                            trace.log("recruiter→coordinator",  recruiter_r,  "a2a_receive")
                             trace.log("culture→coordinator",    culture_r,    "a2a_receive")
 
                             if verbose:
@@ -526,6 +450,8 @@ async def run_coordinator(
                         result = await call_mcp_tool(mcp, name, inp)
                         if job_id.upper().startswith("NYC-") and name == "get_job_requirements":
                             catalog_error = "error" in result
+                            if not catalog_error and result.get("job_id") == job_id.upper():
+                                minimum_qualifications = result.get("minimum_qualifications")
                         trace.log("coordinator", {"tool": name, "input": inp, "via": "MCP / stdio"}, "tool_call")
                         trace.log("tool_result", {"tool": name, "result": result}, "tool_result")
                         if verbose:
@@ -565,19 +491,11 @@ async def run_coordinator(
             culture = next(
                 (s["content"] for s in trace.steps if s.get("role") == "culture→coordinator"), {}
             )
-            eligible = compliance.get("eligible", "unknown")
             flags = compliance.get("flags", [])
             rec_text = recruiter.get("assessment", "No assessment.")[:300]
             cult_text = culture.get("assessment", "No assessment.")[:300]
-            if job_id.upper().startswith("NYC-"):
-                status = "MANUAL REVIEW"
-                decision = "HOLD — review the published qualifications and any missing assessment evidence."
-            elif not eligible:
-                status = "FAIL"
-                decision = "REJECT — candidate does not meet hard eligibility requirements."
-            else:
-                status = "PASS"
-                decision = "ADVANCE — candidate meets eligibility; specialist assessments support moving forward."
+            status = "MANUAL REVIEW"
+            decision = "Review the published qualifications and missing evidence."
             trace.final_response = (
                 f"[Synthesised from specialist assessments]\n\n"
                 f"Compliance: {status}"

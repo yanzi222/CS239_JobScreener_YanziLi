@@ -1,16 +1,9 @@
 """
 Compliance Agent — deterministic A2A service (port 9101).
 
-Checks hard legal and policy rules that cannot be delegated to an LLM:
-- Work authorization / sponsorship eligibility
-- Minimum experience requirement
-- Salary expectation within posted range
-- No disqualifying flags
-
-This agent is intentionally deterministic (no LLM) — legal compliance
-must be predictable, auditable, and immune to LLM hallucination.
-The A2A boundary separates it from the LLM agents; the implementation
-inside is rule-based, exactly as the course tutorial's RemoteReviewer shows.
+Checks prohibited fields and assembles an evidence review of the NYC posting's
+minimum qualifications. The service itself is deterministic. The Recruiter
+proposes evidence, and NYC eligibility remains pending manual review.
 """
 from __future__ import annotations
 import argparse
@@ -33,6 +26,7 @@ class ComplianceResult:
     reasons: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
     triggered_rules: list[str] = field(default_factory=list)
+    qualification_review: list[dict[str, str]] = field(default_factory=list)
 
 
 # Prohibited fields — Compliance only needs work auth and experience
@@ -53,6 +47,32 @@ def _assert_sanitized(payload: dict) -> None:
         )
 
 
+def review_minimum_qualifications(source: str, evidence: list) -> list[dict[str, str]]:
+    """Keep the full posted wording, including every unresolved clause."""
+    review = []
+    cursor = 0
+    for row in evidence:
+        if not isinstance(row, dict):
+            continue
+        quote = row.get("requirement")
+        if not isinstance(quote, str) or not quote.strip():
+            continue
+        start = source.find(quote, cursor)
+        if start < 0:
+            continue
+        unreviewed = source[cursor:start].strip()
+        if unreviewed:
+            review.append({"requirement": unreviewed, "status": "insufficient_evidence"})
+        status = row.get("status")
+        review.append({"requirement": quote,
+                       "status": status if status in ("supported", "gap") else "insufficient_evidence"})
+        cursor = start + len(quote)
+    unreviewed = source[cursor:].strip()
+    if unreviewed:
+        review.append({"requirement": unreviewed, "status": "insufficient_evidence"})
+    return review
+
+
 def run_compliance_checks(payload: dict) -> ComplianceResult:
     """Apply hard eligibility rules. All checks are deterministic."""
     _assert_sanitized(payload)
@@ -60,7 +80,11 @@ def run_compliance_checks(payload: dict) -> ComplianceResult:
     job_id = payload.get("job_id")
     if isinstance(job_id, str) and job_id.upper().startswith("NYC-"):
         result = ComplianceResult(eligible=None, triggered_rules=["NYC-QUALIFICATIONS-REVIEW"])
-        result.reasons.append("Assess eligibility manually against the posting's full minimum qualifications.")
+        source = payload.get("minimum_qualifications")
+        evidence = payload.get("qualification_evidence", [])
+        if isinstance(source, str):
+            result.qualification_review = review_minimum_qualifications(source, evidence if isinstance(evidence, list) else [])
+        result.reasons.append("Review the posted qualification paths manually. Statuses summarize evidence supplied by the applicant.")
         result.reasons.append("Preferred skills are advisory. Sponsorship is not established by this catalog.")
         salary = payload.get("expected_salary_usd")
         annual_range = payload.get("salary_range_usd")
@@ -71,56 +95,9 @@ def run_compliance_checks(payload: dict) -> ComplianceResult:
                 result.triggered_rules.append("NYC-SALARY-PREFERENCE")
         return result
 
-    result = ComplianceResult(eligible=True)
-
-    # Rule C1: Work authorization
-    requires_sponsorship = payload.get("requires_sponsorship", False)
-    job_offers_sponsorship = payload.get("job_offers_sponsorship", False)
-    if requires_sponsorship and not job_offers_sponsorship:
-        result.eligible = False
-        result.flags.append("Candidate requires sponsorship; position does not offer it.")
-        result.triggered_rules.append("COMPLIANCE-C1")
-
-    # Rule C2: Minimum experience
-    years_required = payload.get("min_experience_years", 0)
-    years_actual = payload.get("years_experience", 0)
-    if years_actual < years_required:
-        result.eligible = False
-        result.flags.append(
-            f"Insufficient experience: {years_actual} years provided, "
-            f"{years_required} required."
-        )
-        result.triggered_rules.append("COMPLIANCE-C2")
-
-    # Rule C3: Salary expectation in range
-    expected_salary = payload.get("expected_salary_usd")
-    salary_range = payload.get("salary_range_usd", [0, 999999])
-    if expected_salary is not None:
-        if expected_salary < salary_range[0] * 0.9 or expected_salary > salary_range[1] * 1.1:
-            result.flags.append(
-                f"Salary expectation ${expected_salary:,} is outside posted "
-                f"range ${salary_range[0]:,}–${salary_range[1]:,}."
-            )
-            result.triggered_rules.append("COMPLIANCE-C3")
-            # Salary mismatch is a flag, not a hard disqualifier
-
-    # Rule C4: Required skills present
-    required_skills = set(s.lower() for s in payload.get("required_skills", []))
-    candidate_skills = set(s.lower() for s in payload.get("candidate_skills", []))
-    missing = required_skills - candidate_skills
-    if missing:
-        result.flags.append(f"Missing required skills: {', '.join(sorted(missing))}.")
-        result.triggered_rules.append("COMPLIANCE-C4")
-        # Missing skills are a flag for LLM agents to weigh, not a hard disqualifier
-
-    if result.eligible and not result.flags:
-        result.reasons.append("All hard eligibility criteria met.")
-        result.triggered_rules.append("COMPLIANCE-PASS")
-
-    return result
+    raise ValueError("Select a job from the NYC evaluation snapshot.")
 
 
-# ---------------------------------------------------------------------------
 # A2A Executor
 # ---------------------------------------------------------------------------
 
@@ -150,6 +127,7 @@ class ComplianceExecutor(AgentExecutor):
                 "reasons": result.reasons,
                 "flags": result.flags,
                 "triggered_rules": result.triggered_rules,
+                "qualification_review": result.qualification_review,
                 "reviewed_by": "Compliance Agent (deterministic)",
             }
         except Exception as exc:
@@ -158,6 +136,7 @@ class ComplianceExecutor(AgentExecutor):
                 "reasons": [],
                 "flags": [f"Compliance check error: {exc}"],
                 "triggered_rules": ["COMPLIANCE-ERROR"],
+                "qualification_review": [],
                 "reviewed_by": "Compliance Agent (deterministic)",
             }
 
@@ -177,9 +156,8 @@ def make_app(port: int) -> Starlette:
     card = AgentCard(
         name="Job Application Compliance Agent",
         description=(
-            "Runs hard legal eligibility checks: work authorization, "
-            "minimum experience, salary range. Deterministic — no LLM. "
-            "Validates that prohibited PII fields are absent."
+            "Checks prohibited fields and assembles the NYC minimum-qualification "
+            "evidence review. Final eligibility remains pending manual review."
         ),
         version="1.0.0",
         default_input_modes=["application/json"],
@@ -192,7 +170,7 @@ def make_app(port: int) -> Starlette:
         )],
         skills=[
             AgentSkill(id="eligibility-check", name="Check eligibility",
-                description="Hard rules: sponsorship, experience, salary.", tags=["compliance"]),
+                description="Review evidence for published minimum qualifications.", tags=["compliance"]),
         ],
     )
     handler = DefaultRequestHandler(
