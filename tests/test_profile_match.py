@@ -40,7 +40,8 @@ class ProfileWorkflowTests(unittest.TestCase):
     def model_client(self, expected_text, extraction):
         def reply(request):
             payload = json.loads(request.content)
-            self.assertEqual(payload["messages"][-1]["content"], expected_text)
+            self.assertEqual(payload["messages"][-1]["content"], 
+                             f"<applicant_profile>\n{expected_text}\n</applicant_profile>")
             self.assertTrue(payload["response_format"]["json_schema"]["strict"])
             return httpx.Response(200, json={
                 "id": "fixture", "object": "chat.completion", "created": 0, "model": "test",
