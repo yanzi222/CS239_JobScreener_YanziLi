@@ -1,15 +1,19 @@
 """
 Job Application Screener — MCP tool server (stdio subprocess).
 
-get_job_requirements: calls JSearch (RapidAPI) for real job postings.
-  Falls back to fictional DB if RAPIDAPI_KEY is not set or API fails.
+When configured, search_jobs and get_job_requirements read the PostgreSQL
+catalog. The legacy JSearch and demo workflows are available without a catalog.
 
 Other tools are local/deterministic and need no external API.
 """
 from __future__ import annotations
 import os
 import httpx
+import psycopg
 from mcp.server.mcpserver import MCPServer
+from pydantic import ValidationError
+
+from src.tools.postgres_jobs import JobSearch, database_configured, lookup_catalog_job, search_catalog
 
 server = MCPServer("JobScreener-DB")
 
@@ -170,17 +174,20 @@ def get_job_requirements(job_id: str) -> dict:
     """
     Fetch job requirements for screening.
 
-    If RAPIDAPI_KEY is set: searches JSearch (LinkedIn/Indeed/Glassdoor aggregator)
-    for a real live job posting matching the query in job_id.
-    Use natural language like "Software Engineer Python backend" or "Data Scientist ML".
-
-    Falls back to fictional job DB (SWE-001, PM-002, DS-003) if no API key
-    or if the query returns no results.
-
-    Returns: title, company, required_skills, preferred_skills,
-    min_experience_years, salary_range_usd, job_offers_sponsorship,
-    description, source (live or fallback).
+    With PostgreSQL configured, use the exact job ID from search_jobs. The result
+    includes the authoritative requirements, source and requirements_version.
+    An unavailable catalog or unknown ID produces an explicit error.
+    Without PostgreSQL, the JSearch and built-in demo catalog remain available.
     """
+    if database_configured():
+        try:
+            job = lookup_catalog_job(job_id)
+        except psycopg.Error:
+            return {"error": "The PostgreSQL job catalog is unavailable.", "code": "catalog_unavailable"}
+        if job is None:
+            return {"error": "That job ID does not exist in the catalog.", "code": "job_not_found"}
+        return job
+
     # Try live API first
     if RAPIDAPI_KEY:
         jobs = _jsearch_query(job_id, num_pages=1)
@@ -205,18 +212,43 @@ def get_job_requirements(job_id: str) -> dict:
 
 
 @server.tool()
-def search_jobs(query: str, max_results: int = 3) -> dict:
+def search_jobs(
+    query: str = "",
+    max_results: int = 3,
+    skills: list[str] | None = None,
+    minimum_salary_usd: int | None = None,
+    maximum_experience_years: int | None = None,
+    sponsorship_only: bool = False,
+) -> dict:
     """
-    Search for live job postings matching a query (requires RAPIDAPI_KEY).
-    Returns up to max_results jobs with title, company, location, and key requirements.
-    Use this to find relevant job IDs before calling get_job_requirements.
+    Search the PostgreSQL job catalog by keywords and optional preferences.
+    Each requested skill must occur in the required or preferred skills.
+    Compare minimum desired salary with the top of the posted pay range and
+    maximum experience with the job's minimum required years. Use returned job_id
+    values in get_job_requirements. Legacy JSearch accepts keywords only.
+    """
+    try:
+        filters = JobSearch(
+            query=query, max_results=max_results, skills=skills or [],
+            minimum_salary_usd=minimum_salary_usd,
+            maximum_experience_years=maximum_experience_years, sponsorship_only=sponsorship_only,
+        )
+    except ValidationError:
+        return {"error": "Invalid search filters.", "code": "invalid_filters"}
 
-    Example queries: "machine learning engineer San Francisco",
-    "product manager fintech", "backend engineer Python remote"
-    """
+    if database_configured():
+        try:
+            jobs = search_catalog(filters)
+        except psycopg.Error:
+            return {"error": "The PostgreSQL job catalog is unavailable.", "code": "catalog_unavailable"}
+        return {"results": jobs, "source": "postgresql"}
+
+    if filters.skills or minimum_salary_usd is not None or maximum_experience_years is not None or sponsorship_only:
+        return {"error": "Custom filters require the PostgreSQL catalog.", "code": "catalog_not_configured"}
     if not RAPIDAPI_KEY:
         return {
-            "error": "RAPIDAPI_KEY not set. Set it to enable live job search.",
+            "error": "Start and configure PostgreSQL to search the job catalog.",
+            "code": "catalog_not_configured",
             "fallback_jobs": list(FALLBACK_JOBS.keys()),
         }
     jobs = _jsearch_query(query, num_pages=1)

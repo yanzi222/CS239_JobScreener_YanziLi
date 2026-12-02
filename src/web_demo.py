@@ -21,8 +21,10 @@ from typing import AsyncIterator
 import uvicorn
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, StreamingResponse
+from starlette.responses import HTMLResponse, JSONResponse, StreamingResponse
 from starlette.routing import Route
+
+from src.tools.postgres_jobs import JobSearch
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -97,6 +99,11 @@ main{display:flex;flex:1;overflow:hidden;}
   border:1px solid var(--border);border-radius:5px;color:var(--text);
   font-size:11px;padding:6px 8px;font-family:inherit;margin-bottom:5px;}
 .custom textarea{resize:vertical;min-height:100px;}
+.job-search label{display:block;font-size:11px;margin:5px 0 3px;}
+.job-search .checkbox{display:flex;align-items:center;gap:6px;margin:6px 0 8px;}
+.job-search .checkbox input{width:auto;margin:0;}
+.job-search .search-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.job-search-status{font-size:11px;color:var(--dim);margin-top:6px;}
 .run-btn{width:100%;padding:8px;background:var(--navy);color:#fff;border:none;
   border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;}
 .run-btn:disabled{opacity:.5;cursor:default;}
@@ -216,9 +223,30 @@ main{display:flex;flex:1;overflow:hidden;}
     </button>
   </div>
 
+  <div class="panel-title">Find a Job</div>
+  <form class="custom job-search" id="job-search">
+    <label for="search-query">Role or keyword</label>
+    <input id="search-query" maxlength="200" placeholder="Backend engineer">
+    <label for="search-skills">Skills, separated by commas</label>
+    <input id="search-skills" maxlength="1024" placeholder="Python, SQL">
+    <div class="search-columns">
+      <div>
+        <label for="search-salary">Desired salary (USD)</label>
+        <input id="search-salary" type="number" min="0" max="10000000" step="1" placeholder="130000">
+      </div>
+      <div>
+        <label for="search-experience">Years of experience</label>
+        <input id="search-experience" type="number" min="0" max="80" step="1" placeholder="2">
+      </div>
+    </div>
+    <label class="checkbox"><input id="search-sponsorship" type="checkbox"> Sponsorship available</label>
+    <button class="run-btn" type="submit" id="search-button">Search Jobs</button>
+    <p class="job-search-status" id="search-status" role="status"></p>
+  </form>
+
   <div class="panel-title">Custom Application</div>
   <div class="custom">
-    <select id="job-id">
+    <select id="job-id" aria-label="Job to screen against">
       <option value="SWE-001">SWE-001 — Software Engineer, Backend</option>
       <option value="PM-002">PM-002 — Product Manager</option>
       <option value="DS-003">DS-003 — Data Scientist</option>
@@ -273,6 +301,46 @@ const ROLE_CLASS = {
 };
 
 let running = false;
+
+document.getElementById('job-search').addEventListener('submit', async event => {
+  event.preventDefault();
+  const value = id => document.getElementById(id).value.trim();
+  const numberOrNull = id => value(id) ? Number(value(id)) : null;
+  const status = document.getElementById('search-status');
+  const button = document.getElementById('search-button');
+  const selector = document.getElementById('job-id');
+  button.disabled = true;
+  status.textContent = 'Searching…';
+  try {
+    const response = await fetch('/jobs/search', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        query: value('search-query'),
+        skills: value('search-skills').split(',').map(skill => skill.trim()).filter(Boolean),
+        minimum_salary_usd: numberOrNull('search-salary'),
+        maximum_experience_years: numberOrNull('search-experience'),
+        sponsorship_only: document.getElementById('search-sponsorship').checked,
+        max_results: 10,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Search is unavailable.');
+    const previous = selector.value;
+    const options = result.results.map(job => {
+      const id = job.job_id || job.use_as_job_id;
+      return new Option(`${id ? id + ' — ' : ''}${job.title} · ${job.company}`, id);
+    });
+    selector.replaceChildren(...(options.length ? options : [new Option('No matching jobs', '')]));
+    if (options.some(option => option.value === previous)) selector.value = previous;
+    status.textContent = options.length
+      ? `${options.length} matching job${options.length === 1 ? '' : 's'}. Choose one under Custom Application.`
+      : 'No jobs match these filters.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function setRunning(v) {
   running = v;
@@ -491,7 +559,7 @@ function runScenario(i) {
 function runCustom() {
   const job_id = document.getElementById('job-id').value;
   const request = document.getElementById('app-text').value.trim();
-  if (!request) return;
+  if (!job_id || !request) return;
   document.querySelectorAll('.sc-btn').forEach(b => b.classList.remove('active'));
   runRequest(job_id, request);
 }
@@ -680,6 +748,28 @@ async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:
 async def homepage(request: Request) -> HTMLResponse:
     return HTMLResponse(HTML)
 
+async def search_jobs_endpoint(request: Request) -> JSONResponse:
+    from src.agents.coordinator_agent import call_mcp_tool, mcp_session
+
+    try:
+        filters = JobSearch.model_validate(await request.json())
+    except ValueError:
+        return JSONResponse({"error": "Check the job search filters."}, status_code=400)
+
+    try:
+        async with asyncio.timeout(10):
+            async with mcp_session() as session:
+                result = await call_mcp_tool(session, "search_jobs", filters.model_dump(exclude_none=True))
+    except Exception:
+        return JSONResponse({"error": "The job catalog could not be reached."}, status_code=503)
+
+    if "error" in result:
+        known_errors = {"invalid_filters", "catalog_unavailable", "catalog_not_configured"}
+        code = result.get("code")
+        message = result["error"] if code in known_errors else "The job catalog could not be reached."
+        return JSONResponse({"error": message}, status_code=400 if code == "invalid_filters" else 503)
+    return JSONResponse(result)
+
 async def run_endpoint(request: Request) -> StreamingResponse:
     body = await request.json()
     async def stream():
@@ -688,7 +778,11 @@ async def run_endpoint(request: Request) -> StreamingResponse:
     return StreamingResponse(stream(), media_type="text/event-stream",
         headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
 
-app = Starlette(routes=[Route("/", homepage), Route("/run", run_endpoint, methods=["POST"])])
+app = Starlette(routes=[
+    Route("/", homepage),
+    Route("/jobs/search", search_jobs_endpoint, methods=["POST"]),
+    Route("/run", run_endpoint, methods=["POST"]),
+])
 
 if __name__ == "__main__":
     port = int(os.environ.get("WEB_PORT", "8000"))

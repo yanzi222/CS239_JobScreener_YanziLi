@@ -37,6 +37,8 @@ from a2a.helpers import new_text_message
 from a2a.types import SendMessageRequest
 import a2a.types.a2a_pb2 as _pb
 
+from src.tools.postgres_jobs import DB_ENVIRONMENT
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -108,10 +110,15 @@ def sanitize_for_compliance(app: dict) -> dict:
 
 @asynccontextmanager
 async def mcp_session():
+    catalog_env = {
+        name: os.environ[name] for name in (*DB_ENVIRONMENT, "RAPIDAPI_KEY")
+        if name in os.environ
+    }
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", MCP_SERVER_MODULE],
         cwd=MCP_SERVER_CWD,
+        env=catalog_env,
     )
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:

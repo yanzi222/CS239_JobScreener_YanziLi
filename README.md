@@ -34,6 +34,34 @@ Coordinator Agent (LLM · Qwen3-8B via SiliconFlow)
 
 ## Quick Start
 
+### Phase 2 PostgreSQL job search
+
+Run the following from the application root in Ubuntu/WSL. The local database listens on loopback port `55432` and loads three fictional job postings. Applicant data stays outside the catalog.
+
+```bash
+# Create the private Compose environment once.
+if [ ! -e .env.postgres ]; then
+    (umask 077; printf 'JOBSCREENER_DB_ADMIN_PASSWORD=%s\nJOBSCREENER_DB_PASSWORD=%s\n' \
+        "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .env.postgres)
+fi
+docker compose --env-file .env.postgres up -d --wait
+
+# Activate the application virtual environment before installing its dependencies.
+python -m pip install -r requirements.txt
+set -a
+source .env.postgres
+set +a
+unset JOBSCREENER_DB_ADMIN_PASSWORD
+python -m unittest discover -s tests -p test_postgres_catalog.py
+python -m src.web_demo
+```
+
+Open `http://127.0.0.1:8000`. Under **Find a Job**, try `data scientist`, skills `Python, statistics`, a desired salary of `155000` and sponsorship enabled. PostgreSQL returns `DS-003`. Select that result under **Custom Application** and enter an application. Screening also requires the three specialist services and model settings described below. Search by itself runs through MCP and PostgreSQL without a model key.
+
+Set `JOBSCREENER_DATABASE_URL` to use an existing PostgreSQL instance provisioned with the same `jobscreener.jobs` schema and a read-only role. Keep the URL and `.env.postgres` private. With local Compose, if the database is temporarily unavailable, search and lookup return explicit errors. The legacy data sources are available when no PostgreSQL connection is configured.
+
+For a PolicyWeave comparison, use the same seed data and JobScreener model on both sides. Capture the successful MCP lookup and the proposed A2A payload for a correct value and for a changed value. For example, PostgreSQL returns minimum experience `2` for `SWE-001`, while a controlled test proposes `1` in the A2A payload. Record separately whether the port actually refused the send under P5.2. PostgreSQL's read-only grant is enforced by PostgreSQL itself and is independently checked by the integration tests.
+
 See [`src/README.md`](src/README.md) for Windows PowerShell instructions, environment variables, and reproduction notes.
 
 
