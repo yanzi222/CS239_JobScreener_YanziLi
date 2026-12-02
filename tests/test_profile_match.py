@@ -63,7 +63,7 @@ class ProfileMatchTests(unittest.TestCase):
                 patch("profile_match.profile.AsyncOpenAI", self.model_client(text, extraction)), TestClient(app) as client:
             self.assertEqual(client.get("/profile").status_code, 200)
             self.assertEqual(client.get("/").status_code, 200)
-            response = client.post("/profile/match", json={"text": text})
+            response = client.post("/profile/match", json={"text": text, "catalog": "demo"})
         self.assertEqual(response.status_code, 200, response.text)
         report = response.json()
         best = report["recommendations"][0]
@@ -80,6 +80,6 @@ class ProfileMatchTests(unittest.TestCase):
                           salary_usd=None, requires_sponsorship={"value": True, "quote": "need visa sponsorship"})
         with patch.dict(os.environ, {"SILICONFLOW_API_KEY": "fixture", "SILICONFLOW_BASE_URL": "https://api.groq.com/openai/v1"}), \
                 patch("profile_match.profile.AsyncOpenAI", self.model_client(text, extraction)), TestClient(app) as client:
-            response = client.post("/profile/match", json={"text": text})
+            response = client.post("/profile/match", json={"text": text, "catalog": "demo"})
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual([item["job"]["job_id"] for item in response.json()["recommendations"]], ["DS-003"])

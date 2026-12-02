@@ -12,11 +12,12 @@
     header p,#status,.company,.criteria{color:var(--muted)}header p{max-width:65ch}h2{font-size:1.28rem;margin-bottom:10px}
     form,.result,.detail,.facts{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px}
     form,.results,.facts,.detail{margin-top:24px}label{display:block;font-weight:650;margin-bottom:8px}
-    textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #9eaea3;border-radius:10px;padding:13px;font:inherit;color:inherit;background:#fcfdfa}
+    textarea,select{display:block;width:100%;border:1px solid #9eaea3;border-radius:10px;padding:11px;font:inherit;color:inherit;background:#fcfdfa}
+    textarea{min-height:145px;resize:vertical}.catalog-picker{margin-top:12px;max-width:300px}
     button{padding:9px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:white;font:inherit;font-weight:600;cursor:pointer}
     button.quiet{background:white;color:var(--accent)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #409974;outline-offset:2px}
     .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 255px),1fr));gap:12px}
-    .result{display:flex;flex-direction:column;gap:8px}h3{line-height:1.25}.result ul{padding-left:19px;margin:4px 0 12px}.result button{align-self:start;margin-top:auto}
+    .result{display:flex;flex-direction:column;gap:8px}h3{line-height:1.25}.result ul{padding-left:19px;margin:4px 0 12px}.result button,.result a{align-self:start;margin-top:auto}
     .score{font-weight:700;color:var(--accent)}#status{margin-top:10px;min-height:1.55em}.detail p{white-space:pre-wrap}.facts p{font-size:.94rem}
     [hidden]{display:none!important}@media(max-width:550px){main{width:calc(100% - 28px);padding-top:25px}form,.result,.detail,.facts{padding:14px}}
   </style>
@@ -24,13 +25,24 @@
 <body>
 <main>
   <header>
-    <a href="/">JobScreener · Manual search</a>
+    <a href="/course-screening">JobScreener · Course screening demo</a>
     <h1>Find roles that match your experience</h1>
     <p>Describe your skills, experience, and preferences. We’ll find the best matches in the job catalog and explain each match.</p>
+    <details class="facts" id="source-preview" hidden>
+      <summary id="source-count"></summary>
+      <ul id="recent-postings"></ul>
+    </details>
   </header>
   <form id="profile-form">
     <label for="profile">Your experience and preferences</label>
     <textarea id="profile" required minlength="3" maxlength="16000" placeholder="I have 1.5 years of backend experience with Python, SQL and REST APIs. My target annual salary is $135,000."></textarea>
+    <div class="catalog-picker">
+      <label for="catalog">Job catalog</label>
+      <select id="catalog">
+        <option value="live" selected>Public employer postings</option>
+        <option value="demo">Course test postings</option>
+      </select>
+    </div>
     <div class="actions">
       <button id="submit" type="submit">Find matching jobs</button>
       <button id="example" type="button" class="quiet">Use example</button>
@@ -61,6 +73,31 @@ const node = (tag, value, cls) => {
 };
 let detailedScreening = false;
 
+async function loadPublicCatalog() {
+  try {
+    const response = await fetch('/profile/catalog');
+    if (!response.ok) return;
+    const data = await response.json();
+    const total = data.companies.reduce((count, company) => count + company.postings, 0);
+    const employers = data.companies.map(company => company.company).join(', ');
+    el('source-count').textContent = `${total.toLocaleString()} imported postings · ${employers}`;
+    for (const job of data.recent) {
+      const item = node('li', '');
+      const link = node('a', `${job.title} · ${job.company}`);
+      link.href = job.source_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      item.append(link);
+      el('recent-postings').append(item);
+    }
+    el('source-preview').hidden = total === 0;
+  } catch {
+    // The form can still be used if this optional preview is unavailable.
+  }
+}
+
+loadPublicCatalog();
+
 el('example').addEventListener('click', () => {
   el('profile').value = 'I have 1.5 years of backend development experience and I use Python, SQL and REST APIs. My target annual salary is $135,000. I do not need visa sponsorship.';
   el('profile').focus();
@@ -76,21 +113,30 @@ function renderProfile(profile) {
 
 function jobCard(match, submittedText) {
   const job = match.job;
+  const publicPosting = Boolean(job.source_url);
   const article = node('article', '', 'result');
   const criteria = node('ul', '', 'criteria');
-  if (match.matched_skills.length) criteria.append(node('li', 'Matching skills: ' + match.matched_skills.join(', ')));
+  if (match.matched_skills.length) criteria.append(node('li', (publicPosting ? 'Your skills mentioned in the posting: ' : 'Matching skills: ') + match.matched_skills.join(', ')));
   if (match.unconfirmed_required_skills.length) criteria.append(node('li', 'Required skills not confirmed: ' + match.unconfirmed_required_skills.join(', ')));
   if (match.experience_gap_years !== null) criteria.append(node('li', match.experience_gap_years === 0 ? 'Meets the experience minimum' : `${match.experience_gap_years} years below the experience minimum`));
   if (match.salary_gap_usd !== null) {
     criteria.append(node('li', match.salary_gap_usd ? `Target salary is ${amount.format(match.salary_gap_usd)} above the posted maximum` : 'The posted maximum meets your salary target'));
   }
-  criteria.append(node('li', job.job_offers_sponsorship ? 'Sponsorship available' : 'Sponsorship unavailable'));
-  const button = node('button', 'Screen for this job');
-  button.type = 'button';
-  button.addEventListener('click', () => screen(job, submittedText, button));
-  article.append(node('h3', job.title), node('p', `${job.company} · ${job.job_id}`, 'company'));
+  criteria.append(node('li', job.job_offers_sponsorship === null ? 'Sponsorship not confirmed by employer' : job.job_offers_sponsorship ? 'Sponsorship stated in posting' : 'Employer does not sponsor'));
+  const action = publicPosting ? node('a', 'View employer posting') : node('button', 'Screen for this job');
+  if (publicPosting) {
+    action.href = job.source_url;
+    action.target = '_blank';
+    action.rel = 'noopener noreferrer';
+  } else {
+    action.type = 'button';
+    action.addEventListener('click', () => screen(job, submittedText, action));
+  }
+  article.append(node('h3', job.title), node('p', [job.company, publicPosting ? job.location : job.job_id].filter(Boolean).join(' · '), 'company'));
   if (match.score !== null) article.append(node('p', `Match score ${match.score}/100`, 'score'));
-  article.append(node('p', `${job.min_experience_years} years minimum · ${job.salary_range_usd.map(v => amount.format(v)).join('–')}`, 'criteria'), criteria, button);
+  const experience = job.min_experience_years === null ? 'Minimum experience not confirmed' : `${job.min_experience_years} years minimum`;
+  const salary = job.salary_range_usd ? job.salary_range_usd.map(v => amount.format(v)).join('–') : 'Salary range not confirmed';
+  article.append(node('p', `${experience} · ${salary}`, 'criteria'), criteria, action);
   return article;
 }
 
@@ -102,7 +148,7 @@ el('profile-form').addEventListener('submit', async event => {
   el('facts').hidden = true;
   el('results').hidden = true;
   try {
-    const response = await fetch('/profile/match', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
+    const response = await fetch('/profile/match', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text, catalog:el('catalog').value})});
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Matching is unavailable.');
     renderProfile(result.profile);

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from typing import Literal
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -22,6 +23,7 @@ from .profile import Profile, extract_profile
 
 class ProfileRequest(BaseModel):
     text: str = Field(min_length=3, max_length=16000)
+    catalog: Literal["live", "demo"] = "live"
 
     @field_validator("text", mode="before")
     @classmethod
@@ -29,7 +31,7 @@ class ProfileRequest(BaseModel):
         return value.strip() if isinstance(value, str) else value
 
 
-async def recommend(profile: Profile) -> dict:
+async def call_catalog(tool: str, arguments: dict) -> dict:
     base_app = Path(web_demo.__file__).resolve().parent.parent
     extension = Path(__file__).resolve().parent.parent
     env = {name: os.environ[name] for name in DB_ENVIRONMENT if name in os.environ}
@@ -41,7 +43,7 @@ async def recommend(profile: Profile) -> dict:
         async with stdio_client(params) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 await session.initialize()
-                result = await session.call_tool("recommend_catalog_jobs", {"profile": profile.model_dump()})
+                result = await session.call_tool(tool, arguments)
     if result.is_error:
         raise RuntimeError("The catalog service could not rank postings.")
     return result.structured_content or json.loads(result.content[0].text)
@@ -63,7 +65,9 @@ async def match_profile(request):
                 profile.requires_sponsorship is not None)):
         return JSONResponse({"error": "Include at least one explicit skill, years of experience, USD salary, or sponsorship requirement."}, status_code=422)
     try:
-        result = await recommend(profile)
+        result = await call_catalog("recommend_catalog_jobs", {
+            "profile": profile.model_dump(), "catalog": profile_input.catalog,
+        })
     except (RuntimeError, ValueError, TimeoutError, ExceptionGroup):
         return JSONResponse({"error": "The PostgreSQL job catalog is unavailable."}, status_code=503)
     if "error" in result:
@@ -75,8 +79,19 @@ async def homepage(request):
     return HTMLResponse(Path(__file__).with_name("index.html").read_text(encoding="utf-8"))
 
 
+async def public_catalog(request):
+    try:
+        result = await call_catalog("catalog_overview", {})
+    except (RuntimeError, ValueError, TimeoutError, ExceptionGroup):
+        return JSONResponse({"error": "The public job catalog is unavailable."}, status_code=503)
+    return JSONResponse(result, status_code=503 if "error" in result else 200)
+
+
 app = Starlette(routes=[
+    Route("/", homepage),
     Route("/profile", homepage),
+    Route("/course-screening", web_demo.homepage),
+    Route("/profile/catalog", public_catalog),
     Route("/profile/match", match_profile, methods=["POST"]),
     Mount("/", app=web_demo.app),
 ])

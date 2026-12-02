@@ -149,13 +149,43 @@ def score_job(profile: Profile, job: dict) -> dict:
         criteria.append((25, 1 - experience_gap / minimum if minimum else 1))
     if salary_gap is not None:
         criteria.append((10, 1 - salary_gap / salary))
-    weight = sum(weight for weight, _ in criteria)
-    score = round(100 * sum(weight * fraction for weight, fraction in criteria) / weight) if weight else None
     return {
         "job": job,
-        "score": score,
+        "score": weighted_score(criteria),
         "matched_skills": matched,
         "unconfirmed_required_skills": unconfirmed if profile.skills else [],
         "experience_gap_years": experience_gap,
         "salary_gap_usd": salary_gap,
+    }
+
+
+def weighted_score(criteria):
+    total = sum(weight for weight, _ in criteria)
+    return round(100 * sum(weight * fraction for weight, fraction in criteria) / total) if total else None
+
+
+def skill_pattern(skill):
+    canonical = {"r": "R", "c": "C", "go": "Go"}
+    return re.compile(rf"(?<![a-zA-Z0-9_]){re.escape(canonical.get(skill, skill))}(?![a-zA-Z0-9_])",
+                      0 if skill in canonical else re.I)
+
+
+def score_live_job(profile: Profile, job: dict, skills: dict[str, re.Pattern]) -> dict:
+    original = f'{job["title"]}\n{job["posting_text"]}'
+    matched = [skill for skill, pattern in skills.items() if pattern.search(original)]
+    minimum, experience = job["min_experience_years"], profile.experience_years
+    salary_range, salary = job["salary_range_usd"], profile.salary_usd
+    experience_gap = None if minimum is None or experience is None else round(max(0, minimum - experience), 2)
+    salary_gap = None if salary_range is None or salary is None else max(0, salary - salary_range[1])
+    criteria = []
+    if skills:
+        criteria.append((65, len(matched) / len(skills)))
+    if experience_gap is not None:
+        criteria.append((25, 1 - experience_gap / minimum if minimum else 1))
+    if salary_gap is not None:
+        criteria.append((10, 1 - salary_gap / salary))
+    return {
+        "job": {key: value for key, value in job.items() if key != "posting_text"},
+        "score": weighted_score(criteria), "matched_skills": matched, "unconfirmed_required_skills": [],
+        "experience_gap_years": experience_gap, "salary_gap_usd": salary_gap,
     }

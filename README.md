@@ -66,6 +66,14 @@ For a PolicyWeave comparison, use the same seed data and JobScreener model on bo
 
 Run `bash start_profile_match.sh` to start the matcher and the existing specialist agents, then open `http://127.0.0.1:8002/profile`. The script uses the shared PostgreSQL catalog and prompts for the Groq key if it is absent from the current shell. Set `JOBSCREENER_CATALOG_DIR` to use a different initialized catalog checkout and `JOBSCREENER_PYTHON` to use a different environment. The optional first argument selects the screening application directory. Use the corresponding original or verified ported PostgreSQL checkout to try the same matcher with either screening implementation.
 
+The default **Public employer postings** catalog uses the official Stripe, Cloudflare and Figma Greenhouse feeds. Refresh it from the profile-matcher checkout after starting PostgreSQL:
+
+```bash
+python -m profile_match.import_live_jobs --env-file ~/cs239/CS239_JobScreener_YanziLi/.env.postgres
+```
+
+The importer saves employer URLs and keeps salary, minimum experience and sponsorship as unknown whenever its extraction cannot establish a value. Public recommendations show the applicant skills mentioned in the listing and link to the original employer posting. For detailed screening and Phase 2 experiments, choose **Course test postings**. The public feed refresh writes a separate table and leaves the existing course fixtures available for repeatable tests.
+
 The applicant enters one description. The model returns structured skills, experience, salary and sponsorship evidence. Values with no matching evidence remain unknown. The recommendation MCP subprocess reads posting attributes using the read-only catalog role. It removes jobs without sponsorship when the applicant explicitly requires it, then ranks the remaining catalog by required-skill coverage, experience and salary. The match score weights the available criteria 65, 25 and 10 respectively, and the displayed gaps come directly from the matched posting. Selecting a result sends its ID and the original description to the existing detailed screening workflow.
 
 Profile matching keeps applicant facts and posting facts separate. A model-extracted value must be supported by a quote in the applicant's input. Applicant facts supply matching criteria only. Posting requirements and the source version displayed with each recommendation come from PostgreSQL. These are matcher implementation checks. The pinned Phase 2 review assesses the detailed screening port, including its P5 checks before specialist sends. Treat profile matching as the shared front end when comparing the two screening versions.
