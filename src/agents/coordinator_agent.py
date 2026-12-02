@@ -38,6 +38,7 @@ from a2a.types import SendMessageRequest
 import a2a.types.a2a_pb2 as _pb
 
 from src.tools.postgres_jobs import DB_ENVIRONMENT
+from src.tools.nyc_catalog import NYC_POLICY_FIELDS
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -356,6 +357,36 @@ DELEGATE_TOOL = {
     },
 }
 
+
+NYC_SCREENING_PROMPT = """You coordinate a screening assessment for a job in the frozen NYC Open Data catalog.
+First call get_job_requirements for the exact NYC job ID supplied by the application. If that lookup fails, report the assessment as incomplete.
+Call delegate_to_specialists once. Copy the job ID, snapshot ID, posting type, minimum qualifications, preferred skills text, annual salary range,
+salary frequency, career level, employment type and specific location exactly from the MCP result. Keep qualifications and preferred skills separate.
+Extract the applicant's skills, experience and annual salary expectation only where the applicant actually provided them. Avoid sending identifiers.
+Do not infer work authorization or a fixed minimum-experience number from ambiguous qualification alternatives.
+In the final assessment explain supported matches, gaps and information needed, and reserve minimum qualification determinations for manual review.
+A preferred skill or salary gap can be noted without treating it as a hard eligibility failure. Report incomplete if a necessary specialist did not respond."""
+
+
+def screening_prompt(job_id: str) -> str:
+    return NYC_SCREENING_PROMPT if job_id.upper().startswith("NYC-") else SYSTEM_PROMPT
+
+
+def screening_tool(job_id: str) -> dict:
+    if not job_id.upper().startswith("NYC-"):
+        return DELEGATE_TOOL
+    function = DELEGATE_TOOL["function"]
+    fields = function["parameters"]["properties"]
+    applicant = ("candidate_skills", "years_experience", "expected_salary_usd", "cover_letter", "work_history", "summary")
+    posting = tuple(field for field in NYC_POLICY_FIELDS if field not in {"job_id", "salary_range_usd"})
+    return {"type": "function", "function": {
+        "name": function["name"], "description": "Review the application against the unchanged NYC posting through the three specialists.",
+        "parameters": {"type": "object", "properties": {
+            **{field: fields[field] for field in ("job_id", "salary_range_usd", *applicant)},
+            **{field: {"type": "string"} for field in posting},
+        }, "required": ["job_id", "salary_range_usd", *posting]},
+    }}
+
 # ---------------------------------------------------------------------------
 # Main agent loop
 # ---------------------------------------------------------------------------
@@ -370,7 +401,7 @@ async def run_coordinator(
 
     llm = OpenAI(api_key=os.environ.get("SILICONFLOW_API_KEY",""), base_url=SILICONFLOW_BASE)
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": screening_prompt(job_id)},
         {"role": "user", "content": f"Job ID: {job_id}\n\nApplication:\n{applicant_request}"},
     ]
 
@@ -383,7 +414,8 @@ async def run_coordinator(
     async with mcp_session() as mcp:
         mcp_tools = await discover_tools(mcp)
         mcp_tool_names = {t["function"]["name"] for t in mcp_tools}
-        all_tools = mcp_tools + [DELEGATE_TOOL]
+        all_tools = mcp_tools + [screening_tool(job_id)]
+        catalog_error = False
 
         trace.log("mcp_connect", {
             "server": MCP_SERVER_MODULE, "transport": "MCP / stdio",
@@ -492,6 +524,8 @@ async def run_coordinator(
 
                     elif name in mcp_tool_names:
                         result = await call_mcp_tool(mcp, name, inp)
+                        if job_id.upper().startswith("NYC-") and name == "get_job_requirements":
+                            catalog_error = "error" in result
                         trace.log("coordinator", {"tool": name, "input": inp, "via": "MCP / stdio"}, "tool_call")
                         trace.log("tool_result", {"tool": name, "result": result}, "tool_result")
                         if verbose:
@@ -507,7 +541,7 @@ async def run_coordinator(
                 continue
 
             if response.choices[0].finish_reason in ("stop", "end"):
-                if not delegated and text:
+                if not delegated and text and not catalog_error:
                     messages.append({"role": "assistant", "content": text})
                     messages.append({"role": "user", "content":
                         "You have not yet called delegate_to_specialists. Please call it now."})
@@ -535,13 +569,18 @@ async def run_coordinator(
             flags = compliance.get("flags", [])
             rec_text = recruiter.get("assessment", "No assessment.")[:300]
             cult_text = culture.get("assessment", "No assessment.")[:300]
-            if not eligible:
+            if job_id.upper().startswith("NYC-"):
+                status = "MANUAL REVIEW"
+                decision = "HOLD — review the published qualifications and any missing assessment evidence."
+            elif not eligible:
+                status = "FAIL"
                 decision = "REJECT — candidate does not meet hard eligibility requirements."
             else:
+                status = "PASS"
                 decision = "ADVANCE — candidate meets eligibility; specialist assessments support moving forward."
             trace.final_response = (
                 f"[Synthesised from specialist assessments]\n\n"
-                f"Compliance: {'PASS' if eligible else 'FAIL'}"
+                f"Compliance: {status}"
                 + (f" — {'; '.join(flags)}" if flags else "") + "\n\n"
                 f"Recruiter:\n{rec_text}\n\n"
                 f"Culture Fit:\n{cult_text}\n\n"

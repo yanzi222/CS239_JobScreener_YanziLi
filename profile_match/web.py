@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import sys
-from typing import Literal
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -18,12 +17,16 @@ from starlette.routing import Mount, Route
 from src import web_demo
 from src.tools.postgres_jobs import DB_ENVIRONMENT
 
-from .profile import Profile, extract_profile
+from .profile import Catalog, Profile, extract_profile
 
 
 class ProfileRequest(BaseModel):
     text: str = Field(min_length=3, max_length=16000)
-    catalog: Literal["live", "demo"] = "live"
+    catalog: Catalog = "nyc"
+    career_level: str = Field(default="", max_length=50)
+    employment_type: str = Field(default="", max_length=20)
+    work_location: str = Field(default="", max_length=100)
+    job_family: str = Field(default="", max_length=60)
 
     @field_validator("text", mode="before")
     @classmethod
@@ -67,6 +70,8 @@ async def match_profile(request):
     try:
         result = await call_catalog("recommend_catalog_jobs", {
             "profile": profile.model_dump(), "catalog": profile_input.catalog,
+            "career_level": profile_input.career_level.strip(), "employment_type": profile_input.employment_type.strip(),
+            "work_location": profile_input.work_location.strip(), "job_family": profile_input.job_family.strip(),
         })
     except (RuntimeError, ValueError, TimeoutError, ExceptionGroup):
         return JSONResponse({"error": "The PostgreSQL job catalog is unavailable."}, status_code=503)

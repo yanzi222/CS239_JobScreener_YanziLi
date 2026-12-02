@@ -113,6 +113,10 @@ def _make_executor(agent_name: str, system_prompt: str):
 
 RECRUITER_SYSTEM = """You are a Recruiter Agent specializing in technical qualification assessment.
 
+For NYC- jobs, use the verbatim minimum_qualifications and preferred_skills_text fields separately.
+Describe evidence and unresolved alternatives in minimum qualifications. A missing preferred skill or salary
+gap is advisory. Missing sponsorship and numeric minimum-experience fields are unknown. Leave eligibility to manual review.
+
 You receive a sanitized job application (name, school, GPA, and graduation year have been
 removed). A separate Compliance Agent has already checked hard eligibility rules
 (minimum years, required skills as exact strings, sponsorship). Your job is different:

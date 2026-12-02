@@ -2,9 +2,13 @@
 
 import os
 import re
+from typing import Literal
 
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
+
+
+Catalog = Literal["nyc", "live", "demo"]
 
 
 class Profile(BaseModel):
@@ -189,3 +193,21 @@ def score_live_job(profile: Profile, job: dict, skills: dict[str, re.Pattern]) -
         "score": weighted_score(criteria), "matched_skills": matched, "unconfirmed_required_skills": [],
         "experience_gap_years": experience_gap, "salary_gap_usd": salary_gap,
     }
+
+
+def score_nyc_job(profile: Profile, job: dict, skills: dict[str, re.Pattern]) -> dict:
+    qualification_matches = [skill for skill, pattern in skills.items() if pattern.search(job["minimum_qualifications"])]
+    preferred_matches = [skill for skill, pattern in skills.items() if pattern.search(job["preferred_skills_text"])]
+    target = profile.salary_usd
+    gap = None if target is None else max(0, target - job["salary_range_usd"][1])
+    criteria = []
+    if skills:
+        criteria.extend(((55, len(qualification_matches) / len(skills)), (35, len(preferred_matches) / len(skills))))
+    if gap is not None:
+        criteria.append((10, 1 - gap / target))
+    displayed = {key: value for key, value in job.items() if key != "job_description"}
+    displayed.update(company=job["agency"], location=job["specific_location"],
+                     min_experience_years=None, job_offers_sponsorship=None, catalog="nyc")
+    return {"job": displayed, "score": weighted_score(criteria), "matched_skills": preferred_matches,
+            "qualification_terms": qualification_matches, "unconfirmed_required_skills": [],
+            "experience_gap_years": None, "salary_gap_usd": gap}

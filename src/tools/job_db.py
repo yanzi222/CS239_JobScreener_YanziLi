@@ -14,6 +14,7 @@ from mcp.server.mcpserver import MCPServer
 from pydantic import ValidationError
 
 from src.tools.postgres_jobs import JobSearch, database_configured, lookup_catalog_job, search_catalog
+from src.tools.nyc_catalog import lookup_nyc_posting
 
 server = MCPServer("JobScreener-DB")
 
@@ -174,11 +175,21 @@ def get_job_requirements(job_id: str) -> dict:
     """
     Fetch job requirements for screening.
 
-    With PostgreSQL configured, use the exact job ID from search_jobs. The result
-    includes the authoritative requirements, source and requirements_version.
+    Use an explicit NYC-... job ID for the frozen NYC PostgreSQL snapshot, or
+    an exact ID from the demonstration catalog. NYC responses include the published
+    minimum qualifications, preferred skills, annual salary and snapshot ID.
     An unavailable catalog or unknown ID produces an explicit error.
     Without PostgreSQL, the JSearch and built-in demo catalog remain available.
     """
+    if job_id.strip().upper().startswith("NYC-"):
+        if not database_configured():
+            return {"error": "The NYC PostgreSQL snapshot is not configured.", "code": "catalog_not_configured"}
+        try:
+            posting = lookup_nyc_posting(job_id)
+        except (psycopg.Error, OSError):
+            return {"error": "The NYC PostgreSQL snapshot is unavailable.", "code": "catalog_unavailable"}
+        return posting if posting is not None else {"error": "That NYC job is not in the frozen snapshot.", "code": "job_not_found"}
+
     if database_configured():
         try:
             job = lookup_catalog_job(job_id)

@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class ComplianceResult:
-    eligible: bool
+    eligible: bool | None
     reasons: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
     triggered_rules: list[str] = field(default_factory=list)
@@ -56,6 +56,20 @@ def _assert_sanitized(payload: dict) -> None:
 def run_compliance_checks(payload: dict) -> ComplianceResult:
     """Apply hard eligibility rules. All checks are deterministic."""
     _assert_sanitized(payload)
+
+    job_id = payload.get("job_id")
+    if isinstance(job_id, str) and job_id.upper().startswith("NYC-"):
+        result = ComplianceResult(eligible=None, triggered_rules=["NYC-QUALIFICATIONS-REVIEW"])
+        result.reasons.append("Assess eligibility manually against the posting's full minimum qualifications.")
+        result.reasons.append("Preferred skills are advisory. Sponsorship is not established by this catalog.")
+        salary = payload.get("expected_salary_usd")
+        annual_range = payload.get("salary_range_usd")
+        if isinstance(salary, (int, float)) and isinstance(annual_range, list) and len(annual_range) == 2:
+            low, high = annual_range
+            if all(isinstance(value, int) for value in annual_range) and not low <= salary <= high:
+                result.flags.append(f"Annual salary expectation ${salary:,} is outside ${low:,}–${high:,}.")
+                result.triggered_rules.append("NYC-SALARY-PREFERENCE")
+        return result
 
     result = ComplianceResult(eligible=True)
 

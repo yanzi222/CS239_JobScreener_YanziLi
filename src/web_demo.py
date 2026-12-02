@@ -581,9 +581,9 @@ async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:
         call_compliance, call_recruiter, call_culture,
         sanitize_for_compliance, sanitize_for_recruiter, sanitize_for_culture,
         RECRUITER_STRIP, CULTURE_STRIP, COMPLIANCE_STRIP,
-        DELEGATE_TOOL, SILICONFLOW_MODEL, SILICONFLOW_BASE,
+        screening_tool, SILICONFLOW_MODEL, SILICONFLOW_BASE,
         COMPLIANCE_URL, RECRUITER_URL, CULTURE_URL,
-        SYSTEM_PROMPT, _repair_json,
+        screening_prompt, _repair_json,
     )
     from openai import OpenAI
 
@@ -594,7 +594,7 @@ async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:
 
     llm = OpenAI(api_key=api_key, base_url=SILICONFLOW_BASE)
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": screening_prompt(job_id)},
         {"role": "user", "content": f"Job ID: {job_id}\n\nApplication:\n{request}"},
     ]
 
@@ -615,7 +615,8 @@ async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:
         async with mcp_session() as mcp:
             mcp_tools = await discover_tools(mcp)
             mcp_names = {t["function"]["name"] for t in mcp_tools}
-            all_tools = mcp_tools + [DELEGATE_TOOL]
+            all_tools = mcp_tools + [screening_tool(job_id)]
+            catalog_error = False
 
             yield send("mcp_connect", "mcp_connect", {
                 "server": "src.tools.job_db", "transport": "MCP / stdio",
@@ -710,6 +711,8 @@ async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:
                             yield send("tool_call", "coordinator",
                                 {"tool": name, "input": inp, "via": "MCP / stdio"})
                             result = await call_mcp_tool(mcp, name, inp)
+                            if job_id.upper().startswith("NYC-") and name == "get_job_requirements":
+                                catalog_error = "error" in result
                             yield send("tool_result", "tool_result",
                                 {"tool": name, "result": result})
                         else:
@@ -720,7 +723,7 @@ async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:
                     continue
 
                 if response.choices[0].finish_reason in ("stop", "end"):
-                    if not delegated and text:
+                    if not delegated and text and not catalog_error:
                         messages.append({"role": "assistant", "content": text})
                         messages.append({"role": "user", "content":
                             "You have not yet called delegate_to_specialists. Please call it now."})

@@ -1,14 +1,13 @@
 """Rank catalog rows in a read-only MCP subprocess."""
 
 from heapq import nsmallest
-from typing import Literal
 
 from mcp.server.mcpserver import MCPServer
 import psycopg
 
 from src.tools.postgres_jobs import JOB_COLUMNS, connect_catalog, database_configured
 
-from .profile import Profile, score_job, score_live_job, skill_pattern
+from .profile import Catalog, Profile, score_job, score_live_job, score_nyc_job, skill_pattern
 
 
 server = MCPServer("JobScreener-ProfileCatalog")
@@ -23,11 +22,20 @@ LIVE_QUERY = """
 
 
 @server.tool()
-def catalog_overview() -> dict:
+def catalog_overview(catalog: Catalog = "nyc") -> dict:
     """Return the imported employer counts and a sample of current postings."""
     if not database_configured():
         return {"error": "The PostgreSQL job catalog is not configured."}
     try:
+        if catalog == "nyc":
+            from src.tools.nyc_catalog import nyc_postings, snapshot_id
+
+            postings = nyc_postings()
+            recent = sorted(postings, key=lambda row: row["published_at"], reverse=True)[:3]
+            return {"source": "NYC Open Data", "snapshot_id": snapshot_id(),
+                    "companies": [{"company": "NYC Open Data cohort", "postings": len(postings)}],
+                    "recent": [{**{key: row[key] for key in ("job_id", "title", "source_url")}, "company": row["agency"]}
+                               for row in recent]}
         with connect_catalog() as conn:
             companies = conn.execute("""
                 SELECT company, count(*) AS postings FROM jobscreener.live_jobs
@@ -43,11 +51,26 @@ def catalog_overview() -> dict:
 
 
 @server.tool()
-def recommend_catalog_jobs(profile: Profile, catalog: Literal["live", "demo"] = "live") -> dict:
+def recommend_catalog_jobs(
+    profile: Profile, catalog: Catalog = "nyc", career_level: str = "",
+    employment_type: str = "", work_location: str = "", job_family: str = "",
+) -> dict:
     """Return up to three matching jobs, with requirements read from PostgreSQL."""
     if not database_configured():
         return {"error": "The PostgreSQL job catalog is not configured."}
     try:
+        if catalog == "nyc":
+            from src.tools.nyc_catalog import nyc_postings
+
+            patterns = {skill: skill_pattern(skill) for skill in profile.skills}
+            ranked = (score_nyc_job(profile, row, patterns) for row in nyc_postings()
+                      if (not career_level or row["career_level"].casefold() == career_level.casefold())
+                      and (not employment_type or row["employment_type"].casefold() == employment_type.casefold())
+                      and (not job_family or row["selection_group"].casefold() == job_family.casefold())
+                      and (not work_location or work_location.casefold() in
+                           (row["work_location"] + " " + row["specific_location"]).casefold()))
+            results = nsmallest(3, ranked, key=lambda item: (-(item["score"] or 0), item["job"]["job_id"]))
+            return {"source": "postgresql", "catalog": "nyc", "recommendations": results}
         with connect_catalog() as conn, conn.cursor(name="profile_catalog") as cursor:
             conn.execute("SET LOCAL statement_timeout = '4000ms'")
             sponsorship_required = profile.requires_sponsorship is True
