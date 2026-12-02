@@ -62,6 +62,16 @@ Set `JOBSCREENER_DATABASE_URL` to use an existing PostgreSQL instance provisione
 
 For a PolicyWeave comparison, use the same seed data and JobScreener model on both sides. Capture the successful MCP lookup and the proposed A2A payload for a correct value and for a changed value. For example, PostgreSQL returns minimum experience `2` for `SWE-001`, while a controlled test proposes `1` in the A2A payload. Record separately whether the port actually refused the send under P5.2. PostgreSQL's read-only grant is enforced by PostgreSQL itself and is independently checked by the integration tests.
 
+### Automatic profile matching
+
+Run `bash start_profile_match.sh` to start the matcher and the existing specialist agents, then open `http://127.0.0.1:8002/profile`. The script uses the shared PostgreSQL catalog and prompts for the Groq key if it is absent from the current shell. Set `JOBSCREENER_CATALOG_DIR` to use a different initialized catalog checkout and `JOBSCREENER_PYTHON` to use a different environment. The optional first argument selects the screening application directory. Use the corresponding original or verified ported PostgreSQL checkout to try the same matcher with either screening implementation.
+
+The applicant enters one description. The model returns structured skills, experience, salary and sponsorship evidence. Values with no matching evidence remain unknown. The recommendation MCP subprocess reads posting attributes using the read-only catalog role. It removes jobs without sponsorship when the applicant explicitly requires it, then ranks the remaining catalog by required-skill coverage, experience and salary. The match score weights the available criteria 65, 25 and 10 respectively, and the displayed gaps come directly from the matched posting. Selecting a result sends its ID and the original description to the existing detailed screening workflow.
+
+Profile matching keeps applicant facts and posting facts separate. A model-extracted value must be supported by a quote in the applicant's input. Applicant facts supply matching criteria only. Posting requirements and the source version displayed with each recommendation come from PostgreSQL. These are matcher implementation checks. The pinned Phase 2 review assesses the detailed screening port, including its P5 checks before specialist sends. Treat profile matching as the shared front end when comparing the two screening versions.
+
+With the database environment active, run `python -m unittest discover -s tests -p 'test_profile_match.py' -v`. The test suite scripts the Groq response and exercises the real HTTP handler, MCP subprocess and PostgreSQL catalog.
+
 See [`src/README.md`](src/README.md) for Windows PowerShell instructions, environment variables, and reproduction notes.
 
 

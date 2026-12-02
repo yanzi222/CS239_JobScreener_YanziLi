@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile Match | JobScreener</title>
+  <style>
+    :root{color-scheme:light;--ink:#232c29;--muted:#51605a;--paper:#f6f8f4;--line:#d5ddd4;--accent:#155843;--white:#fff}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+    main{width:min(1080px,100% - 40px);margin:auto;padding:45px 0 64px}a{color:var(--accent)}h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.06;letter-spacing:-.045em;margin:20px 0 12px}
+    header p,#status,.company,.criteria{color:var(--muted)}header p{max-width:65ch}h2{font-size:1.28rem;margin-bottom:10px}
+    form,.result,.detail,.facts{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px}
+    form,.results,.facts,.detail{margin-top:24px}label{display:block;font-weight:650;margin-bottom:8px}
+    textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #9eaea3;border-radius:10px;padding:13px;font:inherit;color:inherit;background:#fcfdfa}
+    button{padding:9px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:white;font:inherit;font-weight:600;cursor:pointer}
+    button.quiet{background:white;color:var(--accent)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #409974;outline-offset:2px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 255px),1fr));gap:12px}
+    .result{display:flex;flex-direction:column;gap:8px}h3{line-height:1.25}.result ul{padding-left:19px;margin:4px 0 12px}.result button{align-self:start;margin-top:auto}
+    .score{font-weight:700;color:var(--accent)}#status{margin-top:10px;min-height:1.55em}.detail p{white-space:pre-wrap}.facts p{font-size:.94rem}
+    [hidden]{display:none!important}@media(max-width:550px){main{width:calc(100% - 28px);padding-top:25px}form,.result,.detail,.facts{padding:14px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="/">JobScreener · Manual search</a>
+    <h1>Find roles that match your experience</h1>
+    <p>Describe your skills, experience, and preferences. We’ll find the best matches in the job catalog and explain each match.</p>
+  </header>
+  <form id="profile-form">
+    <label for="profile">Your experience and preferences</label>
+    <textarea id="profile" required minlength="3" maxlength="16000" placeholder="I have 1.5 years of backend experience with Python, SQL and REST APIs. My target annual salary is $135,000."></textarea>
+    <div class="actions">
+      <button id="submit" type="submit">Find matching jobs</button>
+      <button id="example" type="button" class="quiet">Use example</button>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+  <section id="facts" class="facts" hidden aria-labelledby="facts-title">
+    <h2 id="facts-title">What we extracted</h2>
+    <p id="fact-values"></p>
+  </section>
+  <section id="results" class="results" hidden aria-labelledby="results-title">
+    <h2 id="results-title">Matching jobs</h2>
+    <div id="cards" class="results-grid"></div>
+  </section>
+  <section id="details" class="detail" hidden aria-labelledby="details-title" aria-live="polite">
+    <h2 id="details-title">Detailed screening</h2>
+    <p id="detail-text"></p>
+  </section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const amount = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0});
+const node = (tag, value, cls) => {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  if (cls) element.className = cls;
+  return element;
+};
+let detailedScreening = false;
+
+el('example').addEventListener('click', () => {
+  el('profile').value = 'I have 1.5 years of backend development experience and I use Python, SQL and REST APIs. My target annual salary is $135,000. I do not need visa sponsorship.';
+  el('profile').focus();
+});
+
+function renderProfile(profile) {
+  const experience = profile.experience_years === null ? 'not stated' : `${profile.experience_years} years`;
+  const salary = profile.salary_usd === null ? 'not stated' : `${amount.format(profile.salary_usd)} USD`;
+  const sponsorship = profile.requires_sponsorship === null ? 'not stated' : (profile.requires_sponsorship ? 'needed' : 'not needed');
+  el('fact-values').textContent = `${profile.skills.join(', ') || 'No skills stated'} · Experience ${experience} · Salary ${salary} · Sponsorship ${sponsorship}`;
+  el('facts').hidden = false;
+}
+
+function jobCard(match, submittedText) {
+  const job = match.job;
+  const article = node('article', '', 'result');
+  const criteria = node('ul', '', 'criteria');
+  if (match.matched_skills.length) criteria.append(node('li', 'Matching skills: ' + match.matched_skills.join(', ')));
+  if (match.unconfirmed_required_skills.length) criteria.append(node('li', 'Required skills not confirmed: ' + match.unconfirmed_required_skills.join(', ')));
+  if (match.experience_gap_years !== null) criteria.append(node('li', match.experience_gap_years === 0 ? 'Meets the experience minimum' : `${match.experience_gap_years} years below the experience minimum`));
+  if (match.salary_gap_usd !== null) {
+    criteria.append(node('li', match.salary_gap_usd ? `Target salary is ${amount.format(match.salary_gap_usd)} above the posted maximum` : 'The posted maximum meets your salary target'));
+  }
+  criteria.append(node('li', job.job_offers_sponsorship ? 'Sponsorship available' : 'Sponsorship unavailable'));
+  const button = node('button', 'Screen for this job');
+  button.type = 'button';
+  button.addEventListener('click', () => screen(job, submittedText, button));
+  article.append(node('h3', job.title), node('p', `${job.company} · ${job.job_id}`, 'company'));
+  if (match.score !== null) article.append(node('p', `Match score ${match.score}/100`, 'score'));
+  article.append(node('p', `${job.min_experience_years} years minimum · ${job.salary_range_usd.map(v => amount.format(v)).join('–')}`, 'criteria'), criteria, button);
+  return article;
+}
+
+el('profile-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const text = el('profile').value.trim();
+  el('submit').disabled = true;
+  el('status').textContent = 'Reading your profile and searching the catalog…';
+  el('facts').hidden = true;
+  el('results').hidden = true;
+  try {
+    const response = await fetch('/profile/match', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Matching is unavailable.');
+    renderProfile(result.profile);
+    el('cards').replaceChildren(...result.recommendations.map(job => jobCard(job, text)));
+    el('results').hidden = result.recommendations.length === 0;
+    el('status').textContent = result.recommendations.length ? `${result.recommendations.length} catalog jobs found.` : 'No catalog jobs match your profile.';
+  } catch (error) {
+    el('status').textContent = error.message;
+  } finally {
+    el('submit').disabled = false;
+  }
+});
+
+async function screen(job, text, button) {
+  if (detailedScreening) return;
+  detailedScreening = true;
+  button.disabled = true;
+  el('details').hidden = false;
+  el('details-title').textContent = `Detailed screening · ${job.title}`;
+  el('detail-text').textContent = 'Requesting the specialist assessments…';
+  el('details').scrollIntoView({behavior:'smooth'});
+  try {
+    const response = await fetch('/run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({job_id:job.job_id, request:text})});
+    if (!response.ok) throw new Error('Detailed screening failed.');
+    const messages = (await response.text()).split('\n').filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)));
+    const error = messages.find(message => message.type === 'error');
+    if (error) throw new Error(error.message);
+    el('detail-text').textContent = messages.find(message => message.type === 'done')?.final_response || 'The screening did not return a final assessment.';
+  } catch (error) {
+    el('detail-text').textContent = error.message;
+  } finally {
+    detailedScreening = false;
+    button.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
