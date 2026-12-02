@@ -5,7 +5,7 @@ import re
 from typing import Literal
 
 from openai import AsyncOpenAI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 
 class Profile(BaseModel):
@@ -74,20 +74,29 @@ async def extract_profile(text: str) -> Profile:
         raise RuntimeError("Start the full demo with your Groq API key to use automatic matching.")
     async with AsyncOpenAI(
         api_key=key, base_url=os.environ.get("SILICONFLOW_BASE_URL", "https://api.groq.com/openai/v1"),
-        timeout=18, max_retries=0,
+        timeout=25, max_retries=1,
     ) as client:
-        response = await client.chat.completions.create(
-            model=os.environ.get("SILICONFLOW_MODEL", "qwen/qwen3.8-27b"),
-            messages=[{"role": "system", "content": SYSTEM_MESSAGE}, {"role": "user", "content": text}],
-            response_format={"type": "json_schema", "json_schema": {
-                "name": "ApplicantProfileExtraction", "strict": True, "schema": extraction_schema(),
-            }},
-            max_completion_tokens=1800,
-        )
-    if not response.choices or response.choices[0].finish_reason != "stop":
-        raise ValueError("The model did not return a complete profile.")
-    data = Extraction.model_validate_json(response.choices[0].message.content or "")
-    return validate_evidence(text, data)
+        # Hosted providers occasionally truncate or malform structured output; retry those attempts.
+        for _ in range(EXTRACTION_ATTEMPTS):
+            response = await client.chat.completions.create(
+                model=os.environ.get("SILICONFLOW_MODEL", "qwen/qwen3.8-27b"),
+                messages=[{"role": "system", "content": SYSTEM_MESSAGE}, {"role": "user", "content": text}],
+                response_format={"type": "json_schema", "json_schema": {
+                    "name": "ApplicantProfileExtraction", "strict": True, "schema": extraction_schema(),
+                }},
+                max_completion_tokens=1800,
+            )
+            if not response.choices or response.choices[0].finish_reason != "stop":
+                continue
+            try:
+                data = Extraction.model_validate_json(response.choices[0].message.content or "")
+            except ValidationError:
+                continue
+            return validate_evidence(text, data)
+    raise ValueError("The model did not return a complete profile.")
+
+
+EXTRACTION_ATTEMPTS = 3
 
 
 YEARS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:\+\s*)?(?:years?\b(?!\s+old)|yrs?\b|年)", re.I)
@@ -95,6 +104,23 @@ USD = re.compile(r"(?:\$|\bUSD\s*)\s*(\d[\d,]*(?:\.\d+)?)\s*([kK])?|(\d+(?:\.\d+
 NO_SPONSORSHIP = re.compile(r"(?:\bno\b|\bdo not\b|\bdon't\b|\bwon't\b|\bnot\b|不需要|无需|不需)[^.!?。；;\n]{0,35}?(?:sponsor(?:ship)?|签证担保|签证赞助)|sponsorship\s+(?:is\s+)?not\s+(?:required|needed)", re.I)
 YES_SPONSORSHIP = re.compile(r"(?:\bneed(?:s)?\b|\brequir(?:e|es)\b|需要|需)[^.!?。；;\n]{0,28}?(?:sponsor(?:ship)?|签证担保|签证赞助)|sponsorship\s+(?:is\s+)?(?:required|needed)", re.I)
 UNCERTAIN_SPONSORSHIP = re.compile(r"(?:not sure|unsure|might|maybe|may need|不确定|可能|不清楚)[^.!?。；;\n]{0,40}(?:sponsor|签证)", re.I)
+
+
+def restriction_pattern(english: str, chinese: str) -> str:
+    """Explicit search restrictions such as "I can only work part-time" or "must be full-time".
+
+    Descriptions of past work ("part-time experience") and preferences ("I'd prefer
+    part-time") do not match. Validation also requires that only one employment type is mentioned.
+    """
+    kind = rf"{english}[ -]time\b(?![ -]?(?:experience|background|history))"
+    return "|".join((
+        rf"\b(?:only|just|exclusively)\b[^.!?;\n]{{0,30}}?\b{kind}",
+        rf"\b{english}[ -]time\b[^.!?;\n]{{0,15}}?\bonly\b",
+        rf"\b(?:must|has to|have to|needs? to)\s+be\s+{kind}",
+        rf"\b(?:need|needs|require|requires)\s+(?:a\s+)?{english}[ -]time\s+(?:job|role|position|work)\b",
+        rf"只(?:考虑|接受|要看|找|做)?{chinese}",
+        rf"必须(?:是)?{chinese}",
+    ))
 
 
 def validate_evidence(text: str, data: Extraction) -> Profile:
@@ -141,10 +167,8 @@ def validate_evidence(text: str, data: Extraction) -> Profile:
 
     employment = None
     if present(data.employment_type):
-        explicit = {
-            "Full-time": r"\b(?:I only (?:want|consider|accept) |only [ ]?|must be )full[ -]time\b|\bfull[ -]time only\b|只(?:考虑|接受|要看)?全职|必须(?:是)?全职",
-            "Part-time": r"\b(?:I only (?:want|consider|accept) |only [ ]?|must be )part[ -]time\b|\bpart[ -]time only\b|只(?:考虑|接受|要看)?兼职|必须(?:是)?兼职",
-        }
+        explicit = {kind: restriction_pattern(english, chinese)
+                    for kind, english, chinese in (("Full-time", "full", "全职"), ("Part-time", "part", "兼职"))}
         kinds = [kind for kind, pattern in (("Full-time", r"\bfull[ -]time\b|全职"),
                                            ("Part-time", r"\bpart[ -]time\b|兼职"))
                  if re.search(pattern, text, re.I)]
