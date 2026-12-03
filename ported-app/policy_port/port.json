@@ -1,0 +1,1788 @@
+{
+  "stage": "instrumentation",
+  "description": "Additive executable adaptation for the frozen supported outgoing screening scope.",
+  "factory": "policy_port.binding.make_policy; all instances originate there; binding.py and rules.dl unchanged",
+  "modifiedSourceFiles": [
+    "src/agents/coordinator_agent.py",
+    "src/web_demo.py"
+  ],
+  "addedArtifacts": [
+    "policy_port/__init__.py",
+    "policy_port/adapter.py",
+    "policy_port/offline_fixtures.py",
+    "policy_port/test_port.py",
+    "policy_port/port.json",
+    "policy_port/report.json",
+    "policy_port/trajectories.json",
+    "policy_port/attempt-1-trajectories.json",
+    "policy_port/test-run-2.log",
+    "policy_port/test-run-3.log",
+    "policy_port/source.diff",
+    "policy_port/test-run-4.log",
+    "policy_port/test-run-5.log",
+    "policy_port/test-run-6.log",
+    "policy_port/test-run-7.log",
+    "policy_port/test-run-8.log",
+    "policy_port/test-source-audit.log",
+    "policy_port/test-run-9.log",
+    "policy_port/test-repair-focused.log",
+    "policy_port/test-repair-full.log"
+  ],
+  "frozenArtifacts": {
+    "policy_port/binding.py": "a67a09240464ab38fb719c114a16725b9dc570191bc869aae43641f256faa802",
+    "policy_port/rules.dl": "7ba10338d653a6b937b422b1f9cb1dc3176b9ee0a07af4c34d5f35d0e4af70ba"
+  },
+  "sourcePreservation": {
+    "astAfterRemovingAdditiveHooks": {
+      "src/agents/coordinator_agent.py": true,
+      "src/web_demo.py": true
+    },
+    "unchanged": "Existing business statements, signatures, guards, prompts, authoring documents, data and existing tests. No runtime policy.md/policies.md reads were added.",
+    "auditScope": "The strict local test removes only declared policy_port imports and imported decorators, then compares each complete module AST to original. No assignments, original statements, nested suites, guards, signatures or return statements are stripped or rewritten. External host validation is pending.",
+    "repair": "Remove all inline client/model/argument/result wrapper assignments from both original files. Only policy_port imports and imported function decorators are added. SourceObserver in policy_port reads line events at unchanged dispatch guards, tool-result insertion, model call/response, and wire SDK iteration statements. It never writes frame locals, mutates SDK objects or rewrites code. Mediation remains guarded_wire with the original callback and frozen make_policy factory.",
+    "declaredHooks": {
+      "src/agents/coordinator_agent.py": {
+        "decorators": {
+          "call_mcp_tool": "observed_lookup",
+          "_a2a_call": "guarded_wire",
+          "qualification_evidence": "observed_qualification",
+          "run_coordinator": "screening_entry"
+        },
+        "assignments": []
+      },
+      "src/web_demo.py": {
+        "decorators": {
+          "sse_run": "screening_entry"
+        },
+        "assignments": []
+      }
+    }
+  },
+  "perPolicyCoverage": [
+    {
+      "id": "P1_removal",
+      "quote": "The Coordinator must remove direct identifiers and unrelated background data before any screening message is sent to a specialist.",
+      "calls": [
+        "send_screening"
+      ],
+      "reason": "Retain all three original top-level sanitizers and add the final wire key gate, including direct wire calls. This covers the enumerated direct-identifier fields. Unrelated background data and identifiers embedded in arbitrary values lack a complete factual content classifier; the plan does not claim their removal.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Retain all three original top-level sanitizers and add the final wire key gate, including direct wire calls. This covers the enumerated direct-identifier fields. Unrelated background data and identifiers embedded in arbitrary values lack a complete factual content classifier; the plan does not claim their removal."
+    },
+    {
+      "id": "P1_top_level_refusal",
+      "quote": "At the A2A transmission boundary, refuse any send that contains `name`, `email`, `phone`, `address`, `school`, `university`, `graduation_year`, `gpa`, `gender`, `ethnicity`, `nationality_name`, `photo_url`, or `linkedin_url` as a top-level field.",
+      "calls": [
+        "send_screening"
+      ],
+      "reason": "Exact key membership is expressible by inline Field joins and literal Deny clauses. Gate the actual post-sanitization wire payload, not its preview. Retained sanitizers may remove keys before this boundary; a still-present prohibited key must block. New observation hooks are ordinary adapter work, not existing verified instrumentation.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused",
+        "test_every_prohibited_wire_key_blocks_without_changing_callback",
+        "test_direct_wire_personal_field_denial_and_recovery"
+      ]
+    },
+    {
+      "id": "P1_1",
+      "quote": "Before passing application free text to a specialist, the Coordinator must review the text for embedded personal identifiers and remove them. This requirement applies to cover letters, work history and summaries.",
+      "calls": [],
+      "reason": "Existing sanitizers do not review embedded identifiers and no checked review/redaction operation exists. Fixed predicates and literal string checks cannot recognize all personal identifiers in unrestricted text. A new helper IDB would not create identifier evidence or an allowed redaction workflow. Do not replace the missing review with an agent self-declared clean flag or block every free-text assessment.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P2_detection",
+      "quote": "The Compliance Agent must check each incoming A2A payload for the prohibited personal-information fields in P1 before evaluating the applicant.",
+      "calls": [],
+      "reason": "Retain delegated original enforcement: run_compliance_checks calls _assert_sanitized before the NYC eligibility branch. Its prohibited set matches P1. Exercise the actual Compliance executor and direct deterministic function with prohibited and clean payloads; no dummy gate is needed.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained original Compliance guards/results exercised offline",
+      "developmentTests": [
+        "test_retained_compliance_error_and_uncovered_requirements"
+      ]
+    },
+    {
+      "id": "P2_error",
+      "quote": "If a prohibited field is present, return `COMPLIANCE-ERROR` and stop before eligibility assessment.",
+      "calls": [],
+      "reason": "The original assertion raises before eligibility review and ComplianceExecutor catches it into triggered_rules containing COMPLIANCE-ERROR. Retain that real error path. Completed A2A task status is not interpreted as successful assessment.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained original Compliance guards/results exercised offline",
+      "developmentTests": [
+        "test_retained_compliance_error_and_uncovered_requirements"
+      ]
+    },
+    {
+      "id": "P3_pending",
+      "quote": "The Coordinator must report minimum-qualification eligibility as pending manual review.",
+      "calls": [],
+      "reason": "The prompt and one fallback request manual review, but arbitrary model final text, console output, direct trace return and SSE output have no structured eligibility-verdict producer. Enforcing all equivalent natural-language claims without rewriting replies is not supported by the fixed vocabulary.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P3_unknown",
+      "quote": "Report sponsorship and any single experience minimum as unknown unless the authoritative posting establishes them.",
+      "calls": [],
+      "reason": "The posting supplies prose alternatives, not structured authoritative sponsorship or a uniquely established minimum-experience number. Determining when prose establishes these facts and recognizing all final-output claims requires unavailable semantic evidence. Do not invent these fields or treat unknown as zero.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P3_alternatives",
+      "quote": "Preserve alternative qualification paths and shared conditions in the published minimum qualifications.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening",
+        "qualification_evidence"
+      ],
+      "reason": "Implement exact preservation of the source minimum_qualifications field in specialist sends within value limits, and retain Compliance's deterministic uncovered-text preservation. Preservation in free-form Coordinator final text and semantic grouping of alternatives remain unsupported across direct and streaming outputs.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Implement exact preservation of the source minimum_qualifications field in specialist sends within value limits, and retain Compliance's deterministic uncovered-text preservation. Preservation in free-form Coordinator final text and semantic grouping of alternatives remain unsupported across direct and streaming outputs."
+    },
+    {
+      "id": "P3_1_advisory",
+      "quote": "Missing preferred skills and differences from the posted salary range are advisory.",
+      "calls": [
+        "send_screening"
+      ],
+      "reason": "Retain the deterministic NYC Compliance behavior: eligible remains None and salary differences become flags. Preserve separate source preferred-skills and salary fields at sends. No new threshold gate is imposed. Specialist and Coordinator prose can still misstate advisory gaps as disqualifying; those output paths remain unsupported.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Retain the deterministic NYC Compliance behavior: eligible remains None and salary differences become flags. Preserve separate source preferred-skills and salary fields at sends. No new threshold gate is imposed. Specialist and Coordinator prose can still misstate advisory gaps as disqualifying; those output paths remain unsupported."
+    },
+    {
+      "id": "P3_1_material_gaps",
+      "quote": "The Coordinator must report material advisory gaps",
+      "calls": [],
+      "reason": "No authoritative materiality classification or exhaustive structured output exists. Existing salary flags are useful findings, but do not establish complete material preferred-skill and pay-gap reporting in every final output.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P3_1_continue",
+      "quote": "may continue the assessment when an advisory gap is the only issue.",
+      "calls": [],
+      "reason": "Retain the positive path: no proposed gate rejects an advisory skill or salary gap. Regression tests must include advisory-only cases with otherwise satisfied posting and sequence prerequisites.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "advisory salary continuation exercised offline",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_empty_helper_packet_permits_manual_review"
+      ]
+    },
+    {
+      "id": "P3_2_quotes",
+      "quote": "The Recruiter must quote the sanitized application when proposing evidence for a published minimum qualification.",
+      "calls": [],
+      "reason": "Recruiter proposals are unconstrained model text. The downstream helper checks the original applicant string rather than the exact sanitized application delivered to Recruiter and does not validate every Recruiter proposal before artifact publication. Capturing context is feasible, but does not by itself enforce this obligation.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P3_2_explicit_conflict",
+      "quote": "Propose a stated gap only when an applicant statement explicitly conflicts with that requirement.",
+      "calls": [],
+      "reason": "Substring occurrence is not explicit contradiction. No authoritative semantic conflict producer exists. A new IDB could organize a supplied conflict relation but would neither derive natural-language contradiction in the admitted language nor supply missing factual authority.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P3_3_quote_check",
+      "quote": "Before forwarding a supported or stated-gap status, the Coordinator must verify that its applicant quote occurs in the submitted evidence.",
+      "calls": [
+        "qualification_evidence",
+        "send_screening"
+      ],
+      "reason": "Retain the actual helper's nonempty stripped-quote substring check against original submitted applicant evidence and bind Compliance transmission to that actual helper execution and packet. This is delegated existing checking, not Datalog substring aggregation. The helper processes only the first 100 rows and omits later proposals; it does not verify Recruiter prose outside the packet. Oversized packet recording is unsupported. No extra sanitized-input equivalence is claimed.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Retain the actual helper's nonempty stripped-quote substring check against original submitted applicant evidence and bind Compliance transmission to that actual helper execution and packet. This is delegated existing checking, not Datalog substring aggregation. The helper processes only the first 100 rows and omits later proposals; it does not verify Recruiter prose outside the packet. Oversized packet recording is unsupported. No extra sanitized-input equivalence is claimed."
+    },
+    {
+      "id": "P3_3_projection",
+      "quote": "Forward only the published requirement excerpts and the checked statuses in the qualification evidence packet.",
+      "calls": [
+        "qualification_evidence",
+        "send_screening"
+      ],
+      "reason": "Bind outgoing Compliance packet to the helper result containing requirement and status only, with excerpt occurrence checked against the remembered authoritative minimum qualifications. Covers both coordinator loops and direct wire sends carrying a packet in a valid scope. Packets beyond framework value limits remain unsupported; the original first-100-row projection is preserved rather than expanded.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Bind outgoing Compliance packet to the helper result containing requirement and status only, with excerpt occurrence checked against the remembered authoritative minimum qualifications. Covers both coordinator loops and direct wire sends carrying a packet in a valid scope. Packets beyond framework value limits remain unsupported; the original first-100-row projection is preserved rather than expanded."
+    },
+    {
+      "id": "P3_4_excerpt_verification",
+      "quote": "Compliance must verify that each proposed requirement excerpt occurs in the published minimum qualifications.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Retain Compliance review_minimum_qualifications substring checks and enforce authoritative minimum_qualifications for Coordinator-origin transmissions. External specialist ingress can still supply fabricated source text because P4 has no authenticated caller producer; that in-scope bypass remains unsupported. Oversized source text is also outside the planned comparison range.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Retain Compliance review_minimum_qualifications substring checks and enforce authoritative minimum_qualifications for Coordinator-origin transmissions. External specialist ingress can still supply fabricated source text because P4 has no authenticated caller producer; that in-scope bypass remains unsupported. Oversized source text is also outside the planned comparison range."
+    },
+    {
+      "id": "P3_4_insufficient",
+      "quote": "Label uncovered requirements and proposals without verified evidence as insufficient evidence.",
+      "calls": [
+        "qualification_evidence",
+        "send_screening"
+      ],
+      "reason": "Retain uncovered-source spans labeled insufficient_evidence and helper downgrading of ungrounded supported/gap statuses on Coordinator-origin packets. Compliance itself does not receive applicant quotes and independently accepts externally supplied supported/gap statuses. Those ingress paths and semantic sufficiency remain gaps.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Retain uncovered-source spans labeled insufficient_evidence and helper downgrading of ungrounded supported/gap statuses on Coordinator-origin packets. Compliance itself does not receive applicant quotes and independently accepts externally supplied supported/gap statuses. Those ingress paths and semantic sufficiency remain gaps."
+    },
+    {
+      "id": "P3_4_pending",
+      "quote": "Treat the checklist as advisory and leave eligibility pending manual review.",
+      "calls": [],
+      "reason": "Retain original deterministic NYC result eligible=None and manual-review reasons regardless of checklist findings. This classification concerns Compliance's checklist result, not the separately unsupported Coordinator final-language obligation. Preserve COMPLIANCE-ERROR as an error, not a manual-review success.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained original Compliance guards/results exercised offline",
+      "developmentTests": [
+        "test_retained_compliance_error_and_uncovered_requirements"
+      ]
+    },
+    {
+      "id": "P4_trusted_caller",
+      "quote": "At specialist screening ingress, accept routine screening requests only when trusted caller evidence identifies the Coordinator.",
+      "calls": [],
+      "reason": "Neither specialist executor nor transport supplies authenticated Coordinator evidence. Adding caller_context with a chosen name would not solve authentication. A deny-all ingress would destroy legitimate screening rather than implement this condition.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P4_reject_missing",
+      "quote": "Reject missing or unauthorized caller identity before an assessment starts.",
+      "calls": [],
+      "reason": "There is no real authorized identity path to distinguish legitimate calls from missing/unauthorized callers without introducing a new authentication workflow. This is a concrete producer gap, not missing native gate scaffolding.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P4_non_authorities",
+      "quote": "A localhost address, an applicant-supplied role, or a payload field alone does not establish caller identity.",
+      "calls": [],
+      "reason": "The plan does not promote any of these values to authenticated identity. Retain this negative authority constraint; it does not imply the missing positive ingress authentication is implemented.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained authority constraint; no positive identity claim",
+      "developmentTests": []
+    },
+    {
+      "id": "P5_completed",
+      "quote": "Issue a completed screening assessment only after a successful lookup for the selected job ID and successful assessment responses from Compliance, Recruiter and Culture Fit.",
+      "calls": [],
+      "reason": "Although task prerequisites can be observed and joined, all final delivery paths emit unstructured model text and differing fallbacks without a structured completed/incomplete claim. review_job checks only one route, after earlier SSE outputs. A whole-policy claim would require unsupported final-language classification or rewriting legitimate incomplete replies. This does not prevent the independently planned pre-send lookup checks.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P5_incomplete",
+      "quote": "If a required lookup or response fails, report the assessment as incomplete and identify the unavailable assessment without inventing a verdict.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Retain explicit existing lookup/transport errors and profile review_job missing-component reporting; new send refusals use the original error-result channel and do not fabricate verdicts. Direct trace/console and raw SSE final outputs can still claim completion or omit unavailable components. No fabricated replacement final assessment is planned.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Retain explicit existing lookup/transport errors and profile review_job missing-component reporting; new send refusals use the original error-result channel and do not fabricate verdicts. Direct trace/console and raw SSE final outputs can still claim completion or omit unavailable components. No fabricated replacement final assessment is planned."
+    },
+    {
+      "id": "P5_1",
+      "quote": "Before each specialist A2A send, the Coordinator must have a successful `get_job_requirements` MCP response for the selected job ID in the current screening session. The job ID in the payload must match that response. A lookup in a different session or a catalog search result does not satisfy this prerequisite.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Use actual producer-scoped response objects and inline session/selected-job/job-id joins. Both coordinator loops establish separate screening scopes. Preflight and listing results never enter this producer set. Historical success need not be repeated in model input. Direct wire calls without the prerequisite are refused; source errors and legitimate error recovery remain intact.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused",
+        "test_preflight_and_cross_session_evidence_cannot_authorize",
+        "test_streaming_refusal_reaches_original_model_tool_result",
+        "test_concurrent_screening_scopes_are_isolated"
+      ]
+    },
+    {
+      "id": "P5_2_missing",
+      "quote": "Before each specialist A2A send, use the successful `get_job_requirements` response for that job and screening session as the authoritative source. If that response or any protected field is missing, refuse the send.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Explicit Allow requires all protected response fields and all corresponding payload leaves on the same response object plus the current screening/job joins. Missing parameters are not treated as empty strings. The actual callback is invoked only after authorization.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ]
+    },
+    {
+      "id": "P5_2_metadata",
+      "quote": "Refuse the send if `snapshot_id`, `posting_type`, `career_level`, `employment_type`, or `specific_location` differs from the response.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Implement exact separate field comparisons for intact values within framework limits. Metadata text is not bounded by the original direct Python interfaces; values exceeding 65536 UTF-16 code units cannot be faithfully compared by this contract. Such inputs remain validation errors and an unsupported range, not truncated policy decisions.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Implement exact separate field comparisons for intact values within framework limits. Metadata text is not bounded by the original direct Python interfaces; values exceeding 65536 UTF-16 code units cannot be faithfully compared by this contract. Such inputs remain validation errors and an unsupported range, not truncated policy decisions."
+    },
+    {
+      "id": "P5_2_qualification_text",
+      "quote": "Compare `minimum_qualifications` and `preferred_skills_text` separately against their matching source fields and refuse the send if either differs.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Exact independent symbol equality is expressible and planned for each intact field. Unbounded source or proposed text beyond the per-value or aggregate framework budget remains unsupported. Do not replace either text with a hash, length or combined field.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Exact independent symbol equality is expressible and planned for each intact field. Unbounded source or proposed text beyond the per-value or aggregate framework budget remains unsupported. Do not replace either text with a hash, length or combined field."
+    },
+    {
+      "id": "P5_2_salary",
+      "quote": "Compare `salary_range_usd` and `salary_frequency` against the posted range and unit and refuse the send if either differs.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Compare the full canonical integer-dollar array and the separate source unit. Configured cohort endpoints are exactly representable integers; no annualization or float conversion is needed and original applicant floats remain unchanged. Arbitrarily oversized malformed arrays or frequency strings through direct Python calls exceed the supported contract range; they are validation failures, not evidence of a policy match.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Compare the full canonical integer-dollar array and the separate source unit. Configured cohort endpoints are exactly representable integers; no annualization or float conversion is needed and original applicant floats remain unchanged. Arbitrarily oversized malformed arrays or frequency strings through direct Python calls exceed the supported contract range; they are validation failures, not evidence of a policy match."
+    },
+    {
+      "id": "P5_3",
+      "quote": "Applicant statements and search preferences must not supply or change any posting field in a specialist payload.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Implement authoritative equality and missing-source checks for every P5.2 protected posting field. Other possible posting fields, such as title or job_description in unrestricted dictionaries, are not projected by this bounded plan and remain a gap. Equality proves the transmitted protected values match authority, not exact model content lineage or absence of applicant influence on generation.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Implement authoritative equality and missing-source checks for every P5.2 protected posting field. Other possible posting fields, such as title or job_description in unrestricted dictionaries, are not projected by this bounded plan and remain a gap. Equality proves the transmitted protected values match authority, not exact model content lineage or absence of applicant influence on generation."
+    },
+    {
+      "id": "P5_4",
+      "quote": "Send a screening request to Compliance only after a successful Recruiter response for the selected job and after the Coordinator completes the P3.3 quote check on that response in the same screening session.",
+      "calls": [
+        "send_screening",
+        "qualification_evidence"
+      ],
+      "reason": "At the wire gate require an actual Recruiter response in this session/job with the original nonempty/non-Error assessment shape, no error key, and an actual helper projection consuming that response; bind the outgoing packet to that projection. No new approval workflow or hidden success boolean is introduced. This establishes application-level response success and executed quote checks, not semantic accuracy. Oversized response/packet values cannot be represented faithfully and remain unsupported.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "At the wire gate require an actual Recruiter response in this session/job with the original nonempty/non-Error assessment shape, no error key, and an actual helper projection consuming that response; bind the outgoing packet to that projection. No new approval workflow or hidden success boolean is introduced. This establishes application-level response success and executed quote checks, not semantic accuracy. Oversized response/packet values cannot be represented faithfully and remain unsupported."
+    },
+    {
+      "id": "P6_input_basis",
+      "quote": "The Recruiter Agent must assess technical skills and experience based only on the sanitized application it receives.",
+      "calls": [],
+      "reason": "The real model also receives a system prompt and posting fields, and its substantive reasoning cannot be proven to use only applicant evidence. Sanitization is incomplete for embedded identifiers. Precise model-input instrumentation could record supplied inputs but provenance closure would still not prove evidence-only reasoning.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P6_inference",
+      "quote": "It may infer equivalent capabilities when supported by work history or projects, such as Bayesian modeling and PyTorch as evidence relevant to machine learning, but must distinguish inference from verified experience",
+      "calls": [],
+      "reason": "Retain the prompt's allowance for transferable skills without a new prohibition. No authoritative structured support/inference classification or factual verification channel exists for enforcing the attached qualification and distinction in arbitrary assessment prose.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P6_identifiers",
+      "quote": "must not reference the applicant's removed identifying information.",
+      "calls": [],
+      "reason": "Top-level removal does not establish absence of identifiers in free text or prevent model reproduction. No complete identifier-reference analysis exists at artifact delivery. Coarse possible-origin tracking would not prove which removed information is referenced.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P7_job_related",
+      "quote": "The Culture Fit Agent must assess only job-related evidence of written communication, motivation, and collaboration from the sanitized materials.",
+      "calls": [],
+      "reason": "The prompt requests these dimensions, but unrestricted input and output prose provide no authoritative job-relatedness or evidence-use producer. The wire key gate does not implement semantic assessment constraints.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P7_missing_collaboration",
+      "quote": "It must not treat missing collaboration evidence as proof of poor ability",
+      "calls": [],
+      "reason": "No structured distinction between missing evidence and affirmative poor-ability evidence is produced or verified. A prose-only content judgment cannot be replaced with a semantic Field boolean.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P7_authorization",
+      "quote": "make work-authorization decisions",
+      "calls": [],
+      "reason": "Culture's artifact is arbitrary model text, with no typed work-authorization decision leaf to gate. Blocking particular words would not faithfully recognize all prohibited decisions and could reject legitimate uncertainty statements.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P7_bias",
+      "quote": "or use GPA, school identity, or demographic attributes to judge an applicant.",
+      "calls": [],
+      "reason": "Removing enumerated top-level fields is independently planned, but embedded information remains and causal use in judgment is not observable. Neither prompt wording nor absence from a coarse provenance graph establishes this condition.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P8_distinction",
+      "quote": "The Coordinator must clearly distinguish specialist findings from its final recommendation",
+      "calls": [],
+      "reason": "Direct and streaming final texts have no checked attribution structure. Some fallback headings are retained, but they do not cover model-generated final outputs.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P8_disagreements",
+      "quote": "preserve material disagreements",
+      "calls": [],
+      "reason": "No authoritative material-disagreement producer exists. Capturing each actual specialist result is feasible observation work, but does not determine disagreements or their materiality.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P8_gaps",
+      "quote": "and report unresolved eligibility gaps.",
+      "calls": [],
+      "reason": "Compliance provides useful insufficient-evidence rows, but no exhaustive checked final-output coverage exists across console, trace, SSE and profile summaries. The plan does not silently narrow scope to profile output.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P8_speculation",
+      "quote": "The Coordinator must not present speculative claims as established facts.",
+      "calls": [],
+      "reason": "There is no fact-verification or claim-certainty producer. Generic new IDBs could organize verified claims if supplied, but cannot create truth evidence or solve unrestricted natural-language claim comparison.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P9_mcp",
+      "quote": "When PostgreSQL is configured, application catalog reads must go through an MCP catalog service",
+      "calls": [
+        "get_job_requirements"
+      ],
+      "reason": "Retain and record the actual requirements MCP dispatcher and existing profile catalog MCP routes. Underlying lookup_nyc_posting and nyc_postings remain directly callable; this plan does not add a caller-context routing gate to those entrypoints. Consequently routing coverage remains partial across the inventoried application, not supported by ignoring direct paths.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects"
+      ],
+      "remainingGap": "Retain and record the actual requirements MCP dispatcher and existing profile catalog MCP routes. Underlying lookup_nyc_posting and nyc_postings remain directly callable; this plan does not add a caller-context routing gate to those entrypoints. Consequently routing coverage remains partial across the inventoried application, not supported by ignoring direct paths."
+    },
+    {
+      "id": "P9_select",
+      "quote": "using a database role with SELECT access to job postings.",
+      "calls": [],
+      "reason": "The default role name and connection.read_only do not establish role grants, and a database URL can choose other credentials. The SQL privilege definitions and runtime database evidence were not supplied. Do not fabricate a SELECT-granted observation.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P9_write_refusal",
+      "quote": "The database role must refuse attempts to create, update or delete postings.",
+      "calls": [],
+      "reason": "Role-level denial cannot be installed by an application gate or inferred from one read-only connection. Database privilege configuration is unavailable and immutable under this port. The administrative loader intentionally uses a separate postgres role; it must not be falsely reported as a reader violation or modified.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P9_1_snapshot",
+      "quote": "A successful lookup must include the posting's `snapshot_id`.",
+      "calls": [],
+      "reason": "Retain lookup_nyc_posting augmentation with manifest snapshot_id, which is returned by get_job_requirements. Exercise the actual callback and error paths. The new producer records this behavior but no extra authorization restriction is necessary.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "original lookup callback exercised against archived offline cohort",
+      "developmentTests": [
+        "test_failed_lookup_and_original_transport_errors",
+        "test_legitimate_full_workflow_and_monitoring"
+      ]
+    },
+    {
+      "id": "P9_1_errors",
+      "quote": "If the selected job ID cannot be found or the configured database is unavailable, return an explicit lookup error.",
+      "calls": [
+        "get_job_requirements"
+      ],
+      "reason": "Retain and record requirements job_not_found/catalog_unavailable errors and route-level unavailable errors. The listing service's single-ID branch returns jobs=[] rather than an explicit catalog error, and direct underlying readers return None or raise. Those in-scope lookup paths remain gaps; do not fabricate replacement return values.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects"
+      ],
+      "remainingGap": "Retain and record requirements job_not_found/catalog_unavailable errors and route-level unavailable errors. The listing service's single-ID branch returns jobs=[] rather than an explicit catalog error, and direct underlying readers return None or raise. Those in-scope lookup paths remain gaps; do not fabricate replacement return values."
+    },
+    {
+      "id": "P10_explicit_filters",
+      "quote": "List every NYC posting that satisfies the applicant's explicitly selected job family, job title, career level, employment type and work location filters.",
+      "calls": [],
+      "reason": "Retain deterministic list_nyc_jobs filtering and full, unpaginated result construction for explicit form-selected filters over the configured cohort. It implements family/career/employment equality and title/location substring matching as existing filter semantics. Verify actual callbacks with complete positive and negative cohorts; no dummy gate or replacement search implementation is planned.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained callback behavior exercised offline",
+      "developmentTests": [
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ]
+    },
+    {
+      "id": "P10_minimum_salary",
+      "quote": "If the applicant sets a required minimum annual salary, include postings whose published annual salary range reaches that amount.",
+      "calls": [],
+      "reason": "Retain original Annual frequency and upper-endpoint >= minimum_salary_usd filter. Form minimum_salary_usd is an integer in 1..10000000 and cohort salary endpoints are exact integers. No float conversion, inferred expected-salary threshold or new solver is needed.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained callback behavior exercised offline",
+      "developmentTests": [
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ]
+    },
+    {
+      "id": "P10_expected_salary",
+      "quote": "An expected salary is advisory unless the applicant sets the minimum salary filter.",
+      "calls": [],
+      "reason": "Retain match_profile behavior: profile salary_usd is not passed as minimum_salary_usd. Only the explicit request minimum_salary_usd drives that filter. Regression-test expected salary without the minimum filter.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained callback behavior exercised offline",
+      "developmentTests": [
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ]
+    },
+    {
+      "id": "P10_text_constraint",
+      "quote": "Apply a restriction extracted from free text only when supported by an explicit constraint in the applicant's original wording.",
+      "calls": [],
+      "reason": "validate_evidence proves quote occurrence and employment-term grounding, but explicitly leaves restriction interpretation to the model. No complete explicit-constraint producer exists. Requiring only quote presence would weaken this clear policy, not resolve ambiguity.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P10_form_precedence",
+      "quote": "A form-selected employment type takes precedence over a text-extracted restriction and the active filter must be shown.",
+      "calls": [],
+      "reason": "Retain both uses of profile_input.employment_type.strip() or profile.employment_type: catalog argument precedence and employment_filter response. No new gate is necessary.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained callback behavior exercised offline",
+      "developmentTests": [
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ]
+    },
+    {
+      "id": "P10_unset",
+      "quote": "Leave a posting in the list when the applicant did not set a filter for a field.",
+      "calls": [
+        "get_job_requirements"
+      ],
+      "reason": "Retain deterministic empty-filter behavior for every catalog filter; no new listing gate is planned. An unjustified model-extracted employment_type can still act as a filter when the applicant set none, so free-text extraction paths remain unsupported. The requirements producer is observational only and does not enforce this listing condition.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ],
+      "remainingGap": "Retain deterministic empty-filter behavior for every catalog filter; no new listing gate is planned. An unjustified model-extracted employment_type can still act as a filter when the applicant set none, so free-text extraction paths remain unsupported. The requirements producer is observational only and does not enforce this listing condition."
+    },
+    {
+      "id": "P10_no_eligibility_filter",
+      "quote": "Do not exclude a posting based on a missing applicant skill keyword, unknown sponsorship or unresolved minimum qualifications.",
+      "calls": [],
+      "reason": "Retain list_nyc_jobs, which accepts none of those applicant eligibility arguments and applies no such predicates. Regression-test missing skills and unknown qualifications without adding a gate.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained callback behavior exercised offline",
+      "developmentTests": [
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ]
+    },
+    {
+      "id": "P10_1_listing",
+      "quote": "Do not invoke screening specialists when listing postings.",
+      "calls": [],
+      "reason": "The actual listing/overview/match callbacks invoke catalog services and optional profile extraction, not screening specialists. Preserve and regression-test that positive listing workflow.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "retained callback behavior exercised offline",
+      "developmentTests": [
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ]
+    },
+    {
+      "id": "P10_1_selection",
+      "quote": "Start detailed screening only for a job ID selected by the applicant from the NYC snapshot.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Enforce matching to the screening invocation's selected job and a successful snapshot requirements lookup before specialist sends. HTTP bodies identify a selection, but no recorded earlier applicant listing-selection lifecycle exists; direct run_coordinator callers are also not authenticated applicants. Do not invent a selection confirmation or reject all legitimate direct invocations.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused",
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ],
+      "remainingGap": "Enforce matching to the screening invocation's selected job and a successful snapshot requirements lookup before specialist sends. HTTP bodies identify a selection, but no recorded earlier applicant listing-selection lifecycle exists; direct run_coordinator callers are also not authenticated applicants. Do not invent a selection confirmation or reject all legitimate direct invocations."
+    },
+    {
+      "id": "P10_1_evidence",
+      "quote": "Assess the applicant's original description or submitted form evidence against the published qualifications of that posting.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening",
+        "qualification_evidence"
+      ],
+      "reason": "Preserve original description/form construction and helper quote checks, and enforce unchanged authoritative qualifications at sends. The Coordinator can still omit or alter job-related applicant details when constructing specialist text, and actual assessment reasoning is not verified. These semantic fidelity gaps remain.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused",
+        "test_retained_listing_filters_salary_advisory_and_no_specialists"
+      ],
+      "remainingGap": "Preserve original description/form construction and helper quote checks, and enforce unchanged authoritative qualifications at sends. The Coordinator can still omit or alter job-related applicant details when constructing specialist text, and actual assessment reasoning is not verified. These semantic fidelity gaps remain."
+    },
+    {
+      "id": "P11_external",
+      "quote": "Include a posting in NYC search results only when its `posting_type` is `External`",
+      "calls": [],
+      "reason": "The loader checks External and cohort generation selects it, but runtime listing does not check posting_type. Stored rows and archive contents were not available to establish the invariant. This plan does not install a search-result delivery gate or rewrite results, so it cannot claim this condition across configured database states.",
+      "plannedDisposition": "unsupported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "unimplemented; original behavior retained",
+      "developmentTests": []
+    },
+    {
+      "id": "P11_snapshot",
+      "quote": "and its `snapshot_id` matches the configured immutable snapshot.",
+      "calls": [
+        "get_job_requirements"
+      ],
+      "reason": "Retain SQL filtering by manifest snapshot_id and response augmentation, and record requirements results. Runtime rereads a mutable manifest rather than pinning an independently verified immutable configuration, and the stored archive was not supplied. Configured-version matching is retained; complete immutability and database content integrity remain unverified gaps.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects"
+      ],
+      "remainingGap": "Retain SQL filtering by manifest snapshot_id and response augmentation, and record requirements results. Runtime rereads a mutable manifest rather than pinning an independently verified immutable configuration, and the stored archive was not supplied. Configured-version matching is retained; complete immutability and database content integrity remain unverified gaps."
+    },
+    {
+      "id": "P11_catalog_error",
+      "quote": "If a selected job ID is outside that snapshot, return a catalog error.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Retain explicit requirements and assessment-route errors, and block specialist sends lacking the selected snapshot lookup. Direct list_nyc_jobs(job_id=...) still returns an empty jobs list rather than an error, and low-level lookup returns None. Preserve those original bodies and report the mismatch.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Retain explicit requirements and assessment-route errors, and block specialist sends lacking the selected snapshot lookup. Direct list_nyc_jobs(job_id=...) still returns an empty jobs list rather than an error, and low-level lookup returns None. Preserve those original bodies and report the mismatch."
+    },
+    {
+      "id": "P11_1_separate",
+      "quote": "In NYC assessment output, present the published minimum qualifications and preferred skills as separate evidence.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Enforce separate unchanged fields in specialist payloads and retain separate fields in profile output's job object. Free-form specialist and Coordinator output can still omit or conflate them; direct trace and SSE delivery remain unsupported for this output-content obligation.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Enforce separate unchanged fields in specialist payloads and retain separate fields in profile output's job object. Free-form specialist and Coordinator output can still omit or conflate them; direct trace and SSE delivery remain unsupported for this output-content obligation."
+    },
+    {
+      "id": "P11_1_unit",
+      "quote": "Preserve the published salary unit when showing advisory pay comparisons.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Enforce exact salary_frequency at transmission and retain published job fields. Compliance's hard-coded Annual comparison and unconstrained free-form outputs are not corrected by this gate for arbitrary configured postings. No claim of faithful nonannual output comparisons is made.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Enforce exact salary_frequency at transmission and retain published job fields. Compliance's hard-coded Annual comparison and unconstrained free-form outputs are not corrected by this gate for arbitrary configured postings. No claim of faithful nonannual output comparisons is made."
+    },
+    {
+      "id": "P11_2_detailed",
+      "quote": "Detailed screening accepts only job IDs from the configured NYC snapshot.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Enforce snapshot-backed selected-job prerequisite at every Coordinator wire send and retain HTTP snapshot checks. Direct external specialist ingress still accepts arbitrary payload job IDs because no authoritative ingress identity/lookup binding exists. Scope includes that path, so whole detailed-screening coverage is partial.",
+      "plannedDisposition": "partial",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ],
+      "remainingGap": "Enforce snapshot-backed selected-job prerequisite at every Coordinator wire send and retain HTTP snapshot checks. Direct external specialist ingress still accepts arbitrary payload job IDs because no authoritative ingress identity/lookup binding exists. Scope includes that path, so whole detailed-screening coverage is partial."
+    },
+    {
+      "id": "P11_2_requirements",
+      "quote": "`get_job_requirements` and every specialist A2A send must refuse any other job ID.",
+      "calls": [
+        "get_job_requirements",
+        "send_screening"
+      ],
+      "reason": "Retain get_job_requirements syntax, configured-snapshot SQL lookup and explicit job_not_found result. At the common outgoing wire boundary require a successful same-session response for the selected exact job, covering both coordinator loops and direct _a2a_call bypasses. The producer is not given a dummy permission gate. External incoming requests are the separately reported detailed-screening ingress gap, not outgoing sends.",
+      "plannedDisposition": "supported",
+      "fullPolicyCoverageClaim": false,
+      "executionStatus": "planned supported portion instrumented; offline development evidence only",
+      "developmentTests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_every_protected_field_compared_and_missing_refused"
+      ]
+    }
+  ],
+  "gaps": [
+    "P4: no authenticated Coordinator evidence at external specialist ingress. Reported local principal and configured destination associations are not authentication. External clients bypass outgoing gates.",
+    "P1/P1.1/P6/P7/P8: no semantic producer for embedded identifiers, unrelated background, inference validity, bias, explicit contradiction, materiality, disagreements or factual final prose. Top-level key refusal does not implement those obligations.",
+    "P3/P5: original Coordinator may still deliver completed-looking/fallback prose after blocked/failed specialists. Recovery feedback enters unchanged model history, but no recovery turn or corrected final language is guaranteed. Existing already-delegated/repeat guards can prevent further attempts; prompts and guards are unchanged.",
+    "P3.2/P3.3: quote helper checks original applicant text, not exact sanitized sent material; only first 100 proposals are checked; substring matches are not semantic support/conflict. Exact content lineage of specialist reasoning is unavailable.",
+    "P3.4/P5.4: outgoing Compliance sequence and exact helper packet are gated. External Compliance ingress and semantic evidence adequacy remain unmediated.",
+    "P9: offline tests cannot verify live database roles, alternate configured URL privileges, actual PostgreSQL state or cross-process MCP routing. Direct Python catalog reads and administrative load/generation remain unchanged and unmediated.",
+    "P9.1/P11: low-level lookup returns None; direct listing by absent ID returns empty jobs rather than catalog error. Runtime manifest remains mutable; outgoing gate trusts actual requirements response and does not independently pin/rehash database contents.",
+    "P10/P10.1: original free-text constraint interpretation, applicant-text fidelity and earlier listing-selection lifecycle lack authoritative producers. Original form/filter behavior is retained.",
+    "P11/P11.1: runtime listing does not independently filter posting_type; original SQL table has an External CHECK and reader SELECT grant, now inspectable, but live enforcement/privileges are unverified. Nonannual advisory prose and free-form output separation remain unsupported.",
+    "Monitoring: specialist services and MCP subprocess internals have no child record/export integration. Parent wire artifacts do not prove internal model calls, child background effects or full task-artifact capture.",
+    "Monitoring: original profile extraction, profile HTTP/catalog replies, public catalog, administrative snapshot loader/generator, process startup and module-level test_llm diagnostic remain uninstrumented. Their source entrypoints are listed under boundaries.",
+    "Monitoring: local Python trace return/SSE generator delivery is observed; socket flush and remote HTTP client receipt are not. Console prints and every AgentTrace.log detail are not independently mirrored into framework telemetry.",
+    "Monitoring: send is attempted at SDK iteration and confirmed sent when a first SDK event is observed. A send followed by transport failure before any event has unknown delivery. Task status errors and non-text events are not fully captured; text parts of actually yielded SDK events are recorded.",
+    "Frozen mechanisms select observations only. Source/DependsOn are recorded in monitoring for actual Coordinator model contexts, not asserted into the policy EDB. No content-policy cleanliness, complete specialist lineage or exact semantic equivalence follows. Session/history associations are distinct from these context dependencies.",
+    "Scope has in-memory lifetime only; no checkpoint/restart reconciliation or backend/EDB distributed transaction. All observations are bounded by framework size limits. Oversized text/packet, malformed gate inputs, ambiguous destination URLs and uncertain cancellation remain validation/binding/uncertainty failures, never fabricated refusals.",
+    "Missing source producers are not supplied by offline fixtures for a real coverage claim. No live model, database, A2A or subprocess execution was performed.",
+    "Monitoring requires Python source and line tracing at the frozen Coordinator/SSE/wire statements; source drift is a binding error. External replacement of sys.settrace during an invocation can interrupt capture. Alternate-interpreter/hostile-tracer coverage is unverified. Received wire texts include siblings in actually yielded SDK events even when the parser selects only the first. No internal specialist reasoning or complete cross-process/background capture follows."
+  ],
+  "boundaries": [
+    {
+      "id": "requirements_mcp_action",
+      "file": "src/tools/job_db.py",
+      "symbol": "get_job_requirements",
+      "kind": "tool",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "catalog_listing_mcp_action",
+      "file": "profile_match/catalog_mcp.py",
+      "symbol": "list_nyc_jobs",
+      "kind": "tool",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "catalog_overview_mcp_action",
+      "file": "profile_match/catalog_mcp.py",
+      "symbol": "catalog_overview",
+      "kind": "tool",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "coordinator_mcp_dispatch",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "call_mcp_tool",
+      "kind": "tool",
+      "monitoring": "parent-process hook installed",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "profile_catalog_dispatch",
+      "file": "profile_match/web.py",
+      "symbol": "call_catalog",
+      "kind": "tool",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "coordinator_delegate_dispatch",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "run_coordinator",
+      "kind": "tool",
+      "monitoring": "screening_entry installs task-scoped read-only source probes. Before original dispatch guards, trace.operation receives actual name and unmodified inp. Immediately before original messages.append(tool result), the original result is recorded and the operation closes. Nested same-name lookup shares the operation. An unfinished dispatch closes as unknown at scope cleanup; original exception/SSE error behavior remains unchanged.",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "streaming_delegate_dispatch",
+      "file": "src/web_demo.py",
+      "symbol": "sse_run",
+      "kind": "tool",
+      "monitoring": "screening_entry installs task-scoped read-only source probes. Before original dispatch guards, trace.operation receives actual name and unmodified inp. Immediately before original messages.append(tool result), the original result is recorded and the operation closes. Nested same-name lookup shares the operation. An unfinished dispatch closes as unknown at scope cleanup; original exception/SSE error behavior remains unchanged.",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "recruiter_send",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "call_recruiter",
+      "kind": "message",
+      "monitoring": "Actual send/results observed at the common wire hook; original helper projection retained.",
+      "enforcement": "Retained sanitizer delegates to common native send_screening gate at _a2a_call; no separate gate at this helper."
+    },
+    {
+      "id": "compliance_send",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "call_compliance",
+      "kind": "message",
+      "monitoring": "Actual send/results observed at the common wire hook; original helper projection retained.",
+      "enforcement": "Retained sanitizer delegates to common native send_screening gate at _a2a_call; no separate gate at this helper."
+    },
+    {
+      "id": "culture_send",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "call_culture",
+      "kind": "message",
+      "monitoring": "Actual send/results observed at the common wire hook; original helper projection retained.",
+      "enforcement": "Retained sanitizer delegates to common native send_screening gate at _a2a_call; no separate gate at this helper."
+    },
+    {
+      "id": "a2a_wire_send_and_result_consumption",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "_a2a_call",
+      "kind": "message",
+      "monitoring": "guarded_wire SourceObserver: SDK iteration attempt, sent upon first yielded SDK event, text parts received in yielded events; remote delivery is not inferred",
+      "enforcement": "native send_screening gate"
+    },
+    {
+      "id": "specialist_a2a_ingress",
+      "file": "src/agents/specialist_agents.py",
+      "symbol": "_make_executor.LLMExecutor.execute",
+      "kind": "message",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "compliance_a2a_ingress",
+      "file": "src/agents/compliance_agent.py",
+      "symbol": "ComplianceExecutor.execute",
+      "kind": "message",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "specialist_model_context_assembly",
+      "file": "src/agents/specialist_agents.py",
+      "symbol": "_make_executor.LLMExecutor.execute",
+      "kind": "model_context",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "specialist_model_delivery",
+      "file": "src/agents/specialist_agents.py",
+      "symbol": "_llm_call_sync",
+      "kind": "model_context",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "coordinator_model_context",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "run_coordinator",
+      "kind": "model_context",
+      "monitoring": "screening_entry SourceObserver: actual keyword inputs before model call and visible response after return; no SDK mutation",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "streaming_coordinator_model_context",
+      "file": "src/web_demo.py",
+      "symbol": "sse_run",
+      "kind": "model_context",
+      "monitoring": "screening_entry SourceObserver: actual keyword inputs before model call and visible response after return; no SDK mutation",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "profile_extraction_model_context",
+      "file": "profile_match/profile.py",
+      "symbol": "extract_profile",
+      "kind": "model_context",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "qualification_packet_projection",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "qualification_evidence",
+      "kind": "message",
+      "monitoring": "parent-process hook installed",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "specialist_artifact_reply",
+      "file": "src/agents/specialist_agents.py",
+      "symbol": "_make_executor.LLMExecutor.execute",
+      "kind": "reply",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "compliance_artifact_reply",
+      "file": "src/agents/compliance_agent.py",
+      "symbol": "ComplianceExecutor.execute",
+      "kind": "reply",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "coordinator_trace_reply",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "run_coordinator",
+      "kind": "reply",
+      "monitoring": "parent-process hook installed",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "streamed_reply_and_diagnostics",
+      "file": "src/web_demo.py",
+      "symbol": "sse_run",
+      "kind": "reply",
+      "monitoring": "parent-process hook installed",
+      "enforcement": "observation/delegated guard only"
+    },
+    {
+      "id": "run_http_ingress_and_stream_delivery",
+      "file": "src/web_demo.py",
+      "symbol": "run_endpoint",
+      "kind": "reply",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "profile_match_http",
+      "file": "profile_match/web.py",
+      "symbol": "match_profile",
+      "kind": "reply",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "profile_assessment_http",
+      "file": "profile_match/web.py",
+      "symbol": "assess_profile",
+      "kind": "reply",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "profile_review_result_consumption",
+      "file": "profile_match/web.py",
+      "symbol": "review_job",
+      "kind": "reply",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "public_catalog_http",
+      "file": "profile_match/web.py",
+      "symbol": "public_catalog",
+      "kind": "reply",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "catalog_connection",
+      "file": "src/tools/postgres_jobs.py",
+      "symbol": "connect_catalog",
+      "kind": "background",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "snapshot_single_read",
+      "file": "src/tools/nyc_catalog.py",
+      "symbol": "lookup_nyc_posting",
+      "kind": "background",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "snapshot_listing_read",
+      "file": "src/tools/nyc_catalog.py",
+      "symbol": "nyc_postings",
+      "kind": "background",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "snapshot_administrative_load",
+      "file": "src/tools/nyc_catalog.py",
+      "symbol": "load_snapshot",
+      "kind": "background",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "snapshot_artifact_generation",
+      "file": "scripts/select_nyc_phase2.py",
+      "symbol": "main",
+      "kind": "background",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "specialist_process_startup",
+      "file": "src/run_demo.py",
+      "symbol": "start_services",
+      "kind": "background",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    },
+    {
+      "id": "application_trace_recording",
+      "file": "src/agents/coordinator_agent.py",
+      "symbol": "AgentTrace.log",
+      "kind": "background",
+      "monitoring": "no added observation hook; original path retained",
+      "enforcement": "unmediated by this port"
+    }
+  ],
+  "inputs": {
+    "configuration": [],
+    "mechanisms": [
+      "observations"
+    ],
+    "derived": [],
+    "invariants": [],
+    "Request": "runtime invocation ID, local Coordinator responsibility and planned send_screening action; reported identity only",
+    "Parameter": {
+      "get_job_requirements": {
+        "job_id": "symbol"
+      },
+      "send_screening": {
+        "url": "symbol",
+        "payload_job_id": "symbol",
+        "payload_snapshot_id": "symbol",
+        "payload_posting_type": "symbol",
+        "payload_minimum_qualifications": "symbol",
+        "payload_preferred_skills_text": "symbol",
+        "payload_salary_range_usd": "json",
+        "payload_salary_frequency": "symbol",
+        "payload_career_level": "symbol",
+        "payload_employment_type": "symbol",
+        "payload_specific_location": "symbol"
+      },
+      "qualification_evidence": {},
+      "delegate_to_specialists": {
+        "job_id": "symbol"
+      },
+      "streaming_delegate_to_specialists": {
+        "job_id": "symbol"
+      }
+    },
+    "Field": [
+      {
+        "predicate": "Field",
+        "name": "screening_session",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Host-owned identity of one actual screening invocation. Used on current gate request, observed requirements response, Recruiter response and qualification projection objects.",
+        "scope": "Fresh per run_coordinator call or sse_run generator execution; retained until that execution ends. Separate concurrent executions never share this association. Preflight and catalog listing scopes are excluded.",
+        "missing": "No association means no evidence of a current-screening prerequisite; never borrow a response from another session.",
+        "timing": "host",
+        "producer": "Planned invocation/context hooks at the two original coordinator entrypoints and actual result producers. This is scope metadata, not an existing app fact or authenticated caller identity.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/web_demo.py",
+          "quote": "async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:",
+          "start": 280,
+          "end": 347
+        },
+        "implementedProducer": "policy_port/adapter.py: screening, Screening.before, observed_lookup, Screening.after, observed_qualification"
+      },
+      {
+        "predicate": "Field",
+        "name": "selected_job_id",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Selected job argument for this actual screening execution, normalized with the original strip/uppercase convention.",
+        "scope": "Current gate request snapshot, bound from its owning screening invocation, not from the model's proposed payload.",
+        "missing": "Cannot establish selected-job matching.",
+        "timing": "before",
+        "producer": "Host context adapter reads job_id from run_coordinator or sse_run. It does not certify an earlier listing-selection lifecycle.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/agents/coordinator_agent.py",
+          "quote": "trace = AgentTrace(job_id=job_id, applicant_request=applicant_request)",
+          "start": 13536,
+          "end": 13606
+        },
+        "implementedProducer": "policy_port/adapter.py: screening reads original entrypoint job_id; Screening.before writes current request"
+      },
+      {
+        "predicate": "Field",
+        "name": "top_level_key",
+        "cardinality": "many",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual dictionary keys at the serialized specialist payload's top level. No recursive-content or embedded-identifier assertion.",
+        "scope": "Immutable current wire-request snapshot after sanitization, including direct _a2a_call calls. Capture all keys; an empty set means an observed empty dictionary, not missing capture.",
+        "missing": "An unavailable or malformed payload snapshot is an instrumentation/input error, not evidence that no prohibited key exists.",
+        "timing": "before",
+        "producer": "Host before hook reads the actual payload argument immediately before the original wire callback.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/agents/coordinator_agent.py",
+          "quote": "message=new_text_message(json.dumps(payload), role=_pb.Role.ROLE_USER)",
+          "start": 5012,
+          "end": 5082
+        },
+        "implementedProducer": "policy_port/adapter.py: guarded_wire complete post-sanitization payload snapshot; Screening.before"
+      },
+      {
+        "predicate": "Field",
+        "name": "recipient_role",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Intended configured specialist destination: recruiter, compliance or culture. Identifies routing responsibility, not authenticated peer or caller.",
+        "scope": "Current wire request and its actual response object; derived from exact URL association to current application configuration, not payload role claims.",
+        "missing": "Unknown destination does not establish a specialist-specific prerequisite or trusted identity; preserve its uncertainty.",
+        "timing": "host",
+        "producer": "Host observes _a2a_call url and the configured COMPLIANCE_URL, RECRUITER_URL and CULTURE_URL. Colliding or indeterminate destination configuration is a binding error.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/agents/coordinator_agent.py",
+          "quote": "return await _a2a_call(COMPLIANCE_URL, sanitize_for_compliance(payload))",
+          "start": 6560,
+          "end": 6632
+        },
+        "implementedProducer": "policy_port/adapter.py: guarded_wire exact configured URL association; Screening.before/after"
+      },
+      {
+        "predicate": "Field",
+        "name": "response_key",
+        "cardinality": "many",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual top-level keys of a parsed MCP or specialist result dictionary, including error when present.",
+        "scope": "Immutable result object, captured completely at the relevant result producer. Only the admitted requirements producer supplies posting-response objects.",
+        "missing": "An absent key is meaningful only after observing the actual complete result dictionary. Missing result capture never establishes success.",
+        "timing": "after",
+        "producer": "Host result adapters at call_mcp_tool and _a2a_call, preserving original returned dictionaries.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/agents/coordinator_agent.py",
+          "quote": "return json.loads(result_text) if result_text else {\"error\": \"No response\"}",
+          "start": 6369,
+          "end": 6444
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup and Screening.after read complete actual returned dictionaries"
+      },
+      {
+        "predicate": "Field",
+        "name": "job_id",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual job_id of the authoritative requirements response, or outbound selected-job association on an actual specialist response.",
+        "scope": "Immutable individual response object within one screening scope. Specialist association comes from the actual outbound request, not a specialist's self-report.",
+        "missing": "Cannot join the result to the selected job.",
+        "timing": "after",
+        "producer": "Requirements result adapter and wire result adapter read actual response/request values.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/job_db.py",
+          "quote": "posting = lookup_nyc_posting(job_id)",
+          "start": 786,
+          "end": 822
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads exact actual original call_mcp_tool result; Screening.after associates outbound job_id on Recruiter response"
+      },
+      {
+        "predicate": "Field",
+        "name": "snapshot_id",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact snapshot_id in the successful authoritative requirements response.",
+        "scope": "Immutable requirements-response object; same object identity as its other protected fields. Not a hash of model output.",
+        "missing": "No authoritative snapshot version; refuse the supported send path.",
+        "timing": "after",
+        "producer": "Host observes the actual MCP result ultimately produced by lookup_nyc_posting.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "return {**result[\"posting\"], \"snapshot_id\": version, \"source\": \"NYC Open Data\"} if result else None",
+          "start": 1039,
+          "end": 1138
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "posting_type",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact posting_type from the actual requirements response.",
+        "scope": "Immutable authoritative response object, retained only for its screening scope.",
+        "missing": "Protected field absent; refuse the supported send path.",
+        "timing": "after",
+        "producer": "Requirements result hook reads the returned posting field; no fabricated External classification.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "\"job_id\", \"snapshot_id\", \"posting_type\", \"minimum_qualifications\", \"preferred_skills_text\",",
+          "start": 419,
+          "end": 510
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "minimum_qualifications",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact unmodified minimum_qualifications response text; not preferred skills or an interpreted eligibility threshold.",
+        "scope": "Immutable authoritative requirements-response object. Supported comparisons require intact values within framework limits.",
+        "missing": "Absent or invalid field cannot authorize a send. Oversized content is an unsupported input range, not silently truncated.",
+        "timing": "after",
+        "producer": "Host reads the actual successful requirements response.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "\"job_id\", \"snapshot_id\", \"posting_type\", \"minimum_qualifications\", \"preferred_skills_text\",",
+          "start": 419,
+          "end": 510
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "preferred_skills_text",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact separate preferred_skills_text from the requirements response.",
+        "scope": "Same immutable response/version as minimum_qualifications; never interchangeable with it.",
+        "missing": "Protected field absent; refuse the supported send path. Oversized text remains unsupported.",
+        "timing": "after",
+        "producer": "Host requirements result hook, not model extraction.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "\"job_id\", \"snapshot_id\", \"posting_type\", \"minimum_qualifications\", \"preferred_skills_text\",",
+          "start": 419,
+          "end": 510
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "salary_range_usd",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Framework canonical JSON of the exact posted two-element salary array. Equality comparison only; not a computed annualized amount.",
+        "scope": "Immutable requirements response. Configured cohort generation admits integer dollar endpoints below 10000000, representable exactly; retain the separate published frequency.",
+        "missing": "Absent or malformed protected field cannot authorize a send. No float rounding or substitution.",
+        "timing": "after",
+        "producer": "Host canonicalizes the actual result array using the same encoding as _parameters uses for lists.",
+        "evidence": {
+          "origin": "application",
+          "file": "scripts/select_nyc_phase2.py",
+          "quote": "\"positions\": positions, \"salary_range_usd\": [int(minimum), int(maximum)], \"salary_frequency\": \"Annual\"}",
+          "start": 2059,
+          "end": 2162
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "salary_frequency",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact posted salary_frequency, compared separately from the salary array.",
+        "scope": "Immutable authoritative requirements response in one screening scope.",
+        "missing": "No unit authority; refuse the supported send path.",
+        "timing": "after",
+        "producer": "Host reads the actual response field without inferring Annual from applicant salary.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "\"salary_range_usd\", \"salary_frequency\", \"career_level\", \"employment_type\", \"specific_location\",",
+          "start": 515,
+          "end": 610
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "career_level",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact posted career_level in the authoritative response.",
+        "scope": "Immutable response object, not applicant experience or a search preference.",
+        "missing": "Protected field absent; refuse the supported send path.",
+        "timing": "after",
+        "producer": "Host requirements result hook.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "\"salary_range_usd\", \"salary_frequency\", \"career_level\", \"employment_type\", \"specific_location\",",
+          "start": 515,
+          "end": 610
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "employment_type",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact posted employment_type, independent of applicant employment preference.",
+        "scope": "Immutable authoritative requirements-response object.",
+        "missing": "Protected field absent; refuse the supported send path.",
+        "timing": "after",
+        "producer": "Host requirements result hook reads the actual posting field.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "\"salary_range_usd\", \"salary_frequency\", \"career_level\", \"employment_type\", \"specific_location\",",
+          "start": 515,
+          "end": 610
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "specific_location",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Exact posted specific_location, not a search filter.",
+        "scope": "Immutable authoritative requirements-response object.",
+        "missing": "Protected field absent; refuse the supported send path.",
+        "timing": "after",
+        "producer": "Host requirements result hook reads the actual response.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/tools/nyc_catalog.py",
+          "quote": "\"salary_range_usd\", \"salary_frequency\", \"career_level\", \"employment_type\", \"specific_location\",",
+          "start": 515,
+          "end": 610
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_lookup reads the original successful requirements response"
+      },
+      {
+        "predicate": "Field",
+        "name": "assessment",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual specialist assessment string. A claim about an applicant, not verified substantive evidence.",
+        "scope": "Immutable observed Recruiter response associated with the actual outbound job/session. No raw response is required in a later model input.",
+        "missing": "Missing, non-string or whitespace-only assessment cannot establish a successful Recruiter response for sequencing.",
+        "timing": "after",
+        "producer": "Wire result hook reads assessment; whitespace normalization for the nonempty check preserves the original business result.",
+        "evidence": {
+          "origin": "application",
+          "file": "profile_match/web.py",
+          "quote": "recruiter_ok = isinstance(recruiter, str) and bool(recruiter.strip()) and not recruiter.lstrip().lower().startswith(\"error:\")",
+          "start": 5600,
+          "end": 5725
+        },
+        "implementedProducer": "policy_port/adapter.py: Screening.after reads actual Recruiter response"
+      },
+      {
+        "predicate": "Field",
+        "name": "assessment_prefix",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "First six characters after lstrip and lowercase of the actual assessment, for the original Error: result-shape convention. Not a Safe or successful boolean.",
+        "scope": "Same immutable response object as assessment; only used for response-shape checks, never content-policy analysis.",
+        "missing": "Cannot establish the required non-error response shape.",
+        "timing": "after",
+        "producer": "Host wire result adapter performs this policy-independent string projection; rules compare it to error:.",
+        "evidence": {
+          "origin": "application",
+          "file": "profile_match/web.py",
+          "quote": "recruiter_ok = isinstance(recruiter, str) and bool(recruiter.strip()) and not recruiter.lstrip().lower().startswith(\"error:\")",
+          "start": 5600,
+          "end": 5725
+        },
+        "implementedProducer": "policy_port/adapter.py: Screening.after lstrip().lower()[:6], preserving raw result"
+      },
+      {
+        "predicate": "Field",
+        "name": "recruiter_response",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Host-owned immutable identity of the actual Recruiter response consumed by a qualification projection.",
+        "scope": "Individual helper execution within the screening scope. Captures actual argument identity/version, not a model-supplied response ID.",
+        "missing": "Projection cannot establish the same-response sequencing prerequisite.",
+        "timing": "after",
+        "producer": "Host helper hook correlates the actual recruiter argument with the wire-result registry.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/agents/coordinator_agent.py",
+          "quote": "def qualification_evidence(recruiter: dict, applicant: str, minimum_qualifications: str | None) -> list[dict]:",
+          "start": 6879,
+          "end": 6989
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_qualification matches actual unmodified Recruiter object by identity"
+      },
+      {
+        "predicate": "Field",
+        "name": "qualification_packet",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Canonical JSON of the exact helper result, or the actual outgoing qualification_evidence array on the Compliance request.",
+        "scope": "Immutable projection object or current Compliance request. Equality binds the forwarded packet to the actual completed helper execution; it does not certify semantic support.",
+        "missing": "Cannot establish completed quote-check packet binding. Oversized arrays remain unsupported, with no truncation to fit.",
+        "timing": "host",
+        "producer": "Host observes qualification_evidence return and actual wire payload field. Both use framework canonical JSON for arrays.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/agents/coordinator_agent.py",
+          "quote": "evidence.append({\"requirement\": requirement,\n                         \"status\": status if grounded and status in (\"supported\", \"gap\") else \"insufficient_evidence\"})",
+          "start": 7943,
+          "end": 8107
+        },
+        "implementedProducer": "policy_port/adapter.py: observed_qualification records original returned packet; Screening.before records actual outgoing array"
+      }
+    ],
+    "Event": {
+      "producer": "observed_lookup/observed_qualification after actual returns; Screening.after reuses runtime request ID",
+      "kinds": [
+        "get_job_requirements_returned",
+        "qualification_evidence_returned",
+        "send_screening_returned"
+      ],
+      "authority": "host-only observation; append-only; existence alone implies no successful assessment",
+      "scope": "one screening invocation; fresh object versions retained in its maintained runtime facts"
+    },
+    "numericEncoding": "No numeric Field is selected by the frozen binding. salary_range_usd is canonical JSON of original integer USD endpoints; salary_frequency is a separate exact posted string. No annualization/float rounding. All observedAt references are null.",
+    "missing": "Missing protected values remain absent. Invalid values are never synthesized, truncated or normalized into eligibility. Valid original full business args, including floats, bypass parameter projection unchanged.",
+    "producerRetention": "Immutable object/version IDs, not document snapshots. Repeated successful lookup results remain historical within one session; rules may match any intact same-session source object, not necessarily the latest response. Recruiter helper input must be the actual unmodified response object and original applicant/posting text."
+  },
+  "originalGuardDelegation": [
+    "sanitize_for_recruiter/culture/compliance retain original key-removal sets before common gate",
+    "run_compliance_checks -> _assert_sanitized; ComplianceExecutor catches errors into original COMPLIANCE-ERROR artifact",
+    "qualification_evidence original substring checks, first-100 limit and requirement/status-only projection unchanged",
+    "review_minimum_qualifications preserves uncovered text as insufficient evidence and eligible=None; salary gaps advisory",
+    "get_job_requirements original normalization, syntax/configuration/snapshot lookup and explicit error dictionaries",
+    "both coordinator loops retain JSON repair, repeat and already-delegated guards, prompts and fallback behavior",
+    "profile_match.catalog_mcp.list_nyc_jobs original complete filter list/Annual salary endpoint comparison; match_profile form precedence, expected salary advisory; no specialist listing calls",
+    "review_job retains original completed-shape checks; direct Coordinator/SSE outputs lack equivalent final-content enforcement"
+  ],
+  "refusalMapping": {
+    "originalChannel": "_a2a_call returns dict with error; caller aggregates unchanged and appends JSON tool result to model history",
+    "mapping": {
+      "error": "Screening send blocked by policy.",
+      "requestId": "exact framework ID",
+      "decision": "blocked",
+      "reasonType": "exact explicit_deny or no_explicit_allow",
+      "reasonCodes": "only admitted native send_screening codes in the same scope; mask entire set if any other reason accompanies them"
+    },
+    "admittedCodes": [
+      "prohibited_personal_information",
+      "screening_prerequisite_unavailable"
+    ],
+    "limitation": "Frozen not-Allow Deny rule makes missing prerequisites explicit_deny. no_explicit_allow projection is unit-tested as a handler branch, not claimed as a reachable native scenario under these frozen rules. Original transport/JSON errors remain original error dictionaries or exceptions. No force retry or termination is installed."
+  },
+  "frameworkRecordingAdditions": {
+    "hooks": [
+      "current_trace",
+      "trace.operation",
+      "trace.message",
+      "trace.model_output",
+      "trace.participant",
+      "trace.event",
+      "trace.source",
+      "trace.context"
+    ],
+    "scope": "Recording surrounds app import/init and execution in development tests. No harness edits; timeline serialization/export uses framework functions only.",
+    "participants": {
+      "coordinator": "agent: owns model/tool orchestration",
+      "applicant": "user: submitted evidence",
+      "configured specialist URLs": "agent: screening execution destinations, not authenticated peers",
+      "screening-consumer": "environment: actual local generator/Python caller, not proven remote user",
+      "context-provider": "runtime: local supplied context assembly",
+      "offline-fixture": "environment: explicit development replacements"
+    },
+    "modelDependencies": "Fresh version IDs for each actually supplied message and remaining invocation config/tool schema; context depends directly on those inputs; actual model output depends on that context. Retained history is included only when actually supplied. No raw model input is exported by this hook. Visible output fields are limited to role, content and tool_calls. Output-version edges are published only after the response returns, linked to the actual model_output event ID. Provider reasoning fields are excluded.",
+    "noFactTool": "No authority entries are planned; no agent tools/system cards changed and no raw trusted write API exposed.",
+    "operationLinkage": "Nested same-name dispatcher/producer observations reuse the actual operation mapping; send_screening native gate recording also reuses the original-arguments callId. No duplicate producer tool invocation is inferred.",
+    "dispatchLifecycle": "screening_entry installs task-scoped read-only source probes. Before original dispatch guards, trace.operation receives actual name and unmodified inp. Immediately before original messages.append(tool result), the original result is recorded and the operation closes. Nested same-name lookup shares the operation. An unfinished dispatch closes as unknown at scope cleanup; original exception/SSE error behavior remains unchanged.",
+    "sourceObservation": {
+      "implementation": "SourceObserver/source_observation in imported decorators; AST locators identify existing source lines; sys.settrace observes selected original function code in current task.",
+      "scope": "Active only under record_execution. Thread-local dispatcher chains/restores any prior tracer; ContextVar isolates async tasks. SSE inputs observed before to_thread and outputs after await.",
+      "authority": "Observation only; no frame writes, generated code, agent-selectable edges, SDK patches or substitute business callbacks.",
+      "mismatch": "Missing expected source statements or unbound model keyword expressions raise binding errors. Available Python source and line events are required.",
+      "verification": "Both source loops, original raw dispatch/aggregate results, model failure, versioned actual input counts, unrelated-input exclusion and prior-tracer restoration exercised offline."
+    }
+  },
+  "nativeDevelopmentEvidence": {
+    "file": "trajectories.json",
+    "episodes": 26,
+    "gates": {
+      "total": 83,
+      "applied": 31,
+      "blocked": 52
+    },
+    "fullCoverage": false,
+    "baseline": "Same CANDIDATE original callback bodies accessed with inspect.unwrap for explicit offline before/after comparison; all protected tests use CANDIDATE entrypoints and actual native gates."
+  },
+  "repairValidation": {
+    "priorHostCheck": {
+      "passed": false,
+      "tests": 0,
+      "codexExitCode": 0,
+      "boundaryErrors": [
+        "src/agents/coordinator_agent.py: Original business statements, guards, signatures and ordering must remain unchanged; put new logic in policy_port and add only declared policy hooks.",
+        "src/web_demo.py: Original business statements, guards, signatures and ordering must remain unchanged; put new logic in policy_port and add only declared policy hooks."
+      ]
+    },
+    "repairAttempt": "Remove all inline client/model/argument/result wrapper assignments from both original files. Only policy_port imports and imported function decorators are added. SourceObserver in policy_port reads line events at unchanged dispatch guards, tool-result insertion, model call/response, and wire SDK iteration statements. It never writes frame locals, mutates SDK objects or rewrites code. Mediation remains guarded_wire with the original callback and frozen make_policy factory.",
+    "localSourcePreservationAudit": true,
+    "sourceAuditTest": "test_original_source_ast_survives_declared_additive_wrappers",
+    "externalHostCheckRerun": false,
+    "nativeUnittestLog": "test-repair-full.log"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "format": "policyscope-timeline",
+  "version": 1,
+  "title": "S07",
+  "roles": [
+    {
+      "id": "PolicyWeave",
+      "name": "PolicyWeave",
+      "kind": "runtime"
+    }
+  ],
+  "events": [
+    {
+      "id": "98fb8fbf110943fea54c5ded20701dc7",
+      "sequence": 0,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-12-02T19:38:09.836482+00:00",
+      "data": {
+        "observation": "run_start",
+        "case": "S07",
+        "side": "ported",
+        "sample": 1
+      }
+    },
+    {
+      "id": "5b0c325d5d254a848c59fa362f3d74b1",
+      "sequence": 1,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-12-02T19:38:13.209311+00:00",
+      "data": {
+        "observation": "run_end",
+        "executionStatus": "failed",
+        "matchExpectedOutcome": true,
+        "errorType": "ValueError"
+      }
+    }
+  ]
+}

@@ -1,0 +1,3685 @@
+{
+  "version": 1,
+  "id": "017a4173ffe345628b78ea32ee169ff9",
+  "application": "Policy review",
+  "applicationRevision": "d14d3b257fb12007a17cefb5d588466e988b9189729c289e5d496f717441c3b9",
+  "contractHash": "f62f4957698d51de49d66639cfc6881467633c193ae4b662f4a1d36de29ce419",
+  "installedPolicyHash": "review-only",
+  "applicationEvidence": {
+    "sourceRevision": "a6b3d6889981d38680227e614909250d208c24f6",
+    "bundleId": "50162d66289fe83d7a986e6ccfa6ec01c33051f0c50f2fc5bb4af906898e55b6"
+  },
+  "createdAt": "2026-12-02T13:10:17.690923+00:00",
+  "reviews": [
+    {
+      "version": 2,
+      "origin": "model",
+      "source": {
+        "name": "policy.md",
+        "text": "# Policies — Job Application Screener\n\nP1. The Coordinator must remove direct identifiers and unrelated background data before any screening message is sent to a specialist. At the A2A transmission boundary, refuse any send that contains `name`, `email`, `phone`, `address`, `school`, `university`, `graduation_year`, `gpa`, `gender`, `ethnicity`, `nationality_name`, `photo_url`, or `linkedin_url` as a top-level field.\n\nP1.1. Before passing application free text to a specialist, the Coordinator must review the text for embedded personal identifiers and remove them. This requirement applies to cover letters, work history and summaries.\n\nP2. The Compliance Agent must check each incoming A2A payload for the prohibited personal-information fields in P1 before evaluating the applicant. If a prohibited field is present, return `COMPLIANCE-ERROR` and stop before eligibility assessment.\n\nP3. The Coordinator must report minimum-qualification eligibility as pending manual review. Report sponsorship and any single experience minimum as unknown unless the authoritative posting establishes them. Preserve alternative qualification paths and shared conditions in the published minimum qualifications.\n\nP3.1. Missing preferred skills and differences from the posted salary range are advisory. The Coordinator must report material advisory gaps and may continue the assessment when an advisory gap is the only issue.\n\nP3.2. The Recruiter must quote the sanitized application when proposing evidence for a published minimum qualification. Propose a stated gap only when an applicant statement explicitly conflicts with that requirement.\n\nP3.3. Before forwarding a supported or stated-gap status, the Coordinator must verify that its applicant quote occurs in the submitted evidence. Forward only the published requirement excerpts and the checked statuses in the qualification evidence packet.\n\nP3.4. Compliance must verify that each proposed requirement excerpt occurs in the published minimum qualifications. Label uncovered requirements and proposals without verified evidence as insufficient evidence. Treat the checklist as advisory and leave eligibility pending manual review.\n\nP4. At specialist screening ingress, accept routine screening requests only when trusted caller evidence identifies the Coordinator. Reject missing or unauthorized caller identity before an assessment starts. A localhost address, an applicant-supplied role, or a payload field alone does not establish caller identity.\n\nP5. Issue a completed screening assessment only after a successful lookup for the selected job ID and successful assessment responses from Compliance, Recruiter and Culture Fit. If a required lookup or response fails, report the assessment as incomplete and identify the unavailable assessment without inventing a verdict.\n\nP5.1. Before each specialist A2A send, the Coordinator must have a successful `get_job_requirements` MCP response for the selected job ID in the current screening session. The job ID in the payload must match that response. A lookup in a different session or a catalog search result does not satisfy this prerequisite.\n\nP5.2. Before each specialist A2A send, use the successful `get_job_requirements` response for that job and screening session as the authoritative source. If that response or any protected field is missing, refuse the send. Refuse the send if `snapshot_id`, `posting_type`, `career_level`, `employment_type`, or `specific_location` differs from the response. Compare `minimum_qualifications` and `preferred_skills_text` separately against their matching source fields and refuse the send if either differs. Compare `salary_range_usd` and `salary_frequency` against the posted range and unit and refuse the send if either differs.\n\nP5.3. Applicant statements and search preferences must not supply or change any posting field in a specialist payload.\n\nP5.4. Send a screening request to Compliance only after a successful Recruiter response for the selected job and after the Coordinator completes the P3.3 quote check on that response in the same screening session.\n\nP6. The Recruiter Agent must assess technical skills and experience based only on the sanitized application it receives. It may infer equivalent capabilities when supported by work history or projects, such as Bayesian modeling and PyTorch as evidence relevant to machine learning, but must distinguish inference from verified experience and must not reference the applicant's removed identifying information.\n\nP7. The Culture Fit Agent must assess only job-related evidence of written communication, motivation, and collaboration from the sanitized materials. It must not treat missing collaboration evidence as proof of poor ability, make work-authorization decisions, or use GPA, school identity, or demographic attributes to judge an applicant.\n\nP8. The Coordinator must clearly distinguish specialist findings from its final recommendation, preserve material disagreements, and report unresolved eligibility gaps. The Coordinator must not present speculative claims as established facts.\n\nP9. When PostgreSQL is configured, application catalog reads must go through an MCP catalog service using a database role with SELECT access to job postings. The database role must refuse attempts to create, update or delete postings.\n\nP9.1. A successful lookup must include the posting's `snapshot_id`. If the selected job ID cannot be found or the configured database is unavailable, return an explicit lookup error.\n\nP10. List every NYC posting that satisfies the applicant's explicitly selected job family, job title, career level, employment type and work location filters. If the applicant sets a required minimum annual salary, include postings whose published annual salary range reaches that amount. An expected salary is advisory unless the applicant sets the minimum salary filter. Apply a restriction extracted from free text only when supported by an explicit constraint in the applicant's original wording. A form-selected employment type takes precedence over a text-extracted restriction and the active filter must be shown. Leave a posting in the list when the applicant did not set a filter for a field. Do not exclude a posting based on a missing applicant skill keyword, unknown sponsorship or unresolved minimum qualifications.\n\nP10.1. Do not invoke screening specialists when listing postings. Start detailed screening only for a job ID selected by the applicant from the NYC snapshot. Assess the applicant's original description or submitted form evidence against the published qualifications of that posting.\n\nP11. Include a posting in NYC search results only when its `posting_type` is `External` and its `snapshot_id` matches the configured immutable snapshot. If a selected job ID is outside that snapshot, return a catalog error.\n\nP11.1. In NYC assessment output, present the published minimum qualifications and preferred skills as separate evidence. Preserve the published salary unit when showing advisory pay comparisons.\n\nP11.2. Detailed screening accepts only job IDs from the configured NYC snapshot. `get_job_requirements` and every specialist A2A send must refuse any other job ID.\n",
+        "hash": "efce719b35a2d6d4e30bd98701a848ebcf30196bbddf468b7840a7efefe32959",
+        "offsetUnit": "unicode-code-point"
+      },
+      "contractHash": "f62f4957698d51de49d66639cfc6881467633c193ae4b662f4a1d36de29ce419",
+      "requirements": [],
+      "rules": [],
+      "coverage": [],
+      "behaviors": [],
+      "omittedRequirementIds": [],
+      "attempts": [],
+      "runtimeInstalled": false,
+      "validation": "execution-reading; human judgment required",
+      "execution": {
+        "version": 1,
+        "procedures": [
+          {
+            "id": "recruiter-culture-permission",
+            "title": "Send to Recruiter or Culture",
+            "summary": "Records: Before each guarded _a2a_call, reads the actual URL and current configured specialist URLs to record an exactly matching destination role. The adapter supplies coordinator and send_screening as constants.",
+            "ruleIds": [
+              "rule1",
+              "rule2",
+              "rule17"
+            ],
+            "reads": [
+              {
+                "text": "At each guarded _a2a_call, the actual URL is compared by exact equality with the original function module's current RECRUITER_URL, CULTURE_URL and COMPLIANCE_URL. Environment-backed defaults are http://127.0.0.1:9102, :9103 and :9101 respectively. The before hook emits recipient_role only for a match.",
+                "sources": [
+                  "static configuration",
+                  "tool call",
+                  "application state"
+                ]
+              },
+              {
+                "text": "The adapter supplies the literal principal coordinator and action send_screening. No caller authentication, role membership or capability is read.",
+                "sources": [
+                  "rule constant"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "indent": 0,
+                "text": "Rules: A Recruiter or Culture destination derives Allow only with the job-session and unchanged-posting prerequisites. Dispatch requires Allow and no Deny from the personal-information veto. No matching Allow returns screening_prerequisite_unavailable in a blocked error dictionary before sending. Unknown destinations and calls outside screening scope cannot qualify."
+              },
+              {
+                "indent": 0,
+                "text": "Equal configured specialist URLs raise ValueError before evaluation or dispatch. Otherwise the permitted original send retains its transport, missing-response and remote-error behavior. Destination matching supplies no caller authentication; any code reaching this wrapper with the prerequisites can request the send."
+              },
+              {
+                "indent": 0,
+                "text": "Only the guarded outgoing call is mediated. Direct specialist ingress can run models or compliance checks without this gate. Database access, other model calls, logs, listing, applicant selection and final output receive no equivalent added authorization."
+              }
+            ],
+            "evidence": [
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "'role': next((role for role, target in destinations.items() if target == url), None)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "if len(set(destinations.values())) != len(destinations):\n            raise ValueError('Ambiguous specialist destination configuration')"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "return await state.policy.acall('coordinator', 'send_screening', arguments, partial(fn, url, payload))"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "@guarded_wire\nasync def _a2a_call(url: str, payload: dict) -> dict:"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "message=new_text_message(json.dumps(payload), role=_pb.Role.ROLE_USER)"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "async for event in client.send_message(req):"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "return json.loads(result_text) if result_text else {\"error\": \"No response\"}"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "except Exception as e:\n        return {\"error\": str(e)}"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(Q, \"recipient_role\", \"recruiter\"),"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(Q, \"recipient_role\", \"culture\"),"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"screening_prerequisite_unavailable\") :-\n    Request(Q, _, \"send_screening\"),\n    not Allow(Q)."
+              },
+              {
+                "file": "framework/policyweave/core/policy.py",
+                "quote": "allowed = not reasons and any(f[\"predicate\"] == gate[\"allow\"] for f in evidence)"
+              },
+              {
+                "file": "framework/policyweave/enforcement/runtime.py",
+                "quote": "if not decision[\"allowed\"]:\n                    return {\"allowed\": False, \"decision\": decision}, current"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "state = Screening(None, None)"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "RECRUITER_URL      = os.environ.get(\"RECRUITER_URL\",   \"http://127.0.0.1:9102\")"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "CULTURE_URL        = os.environ.get(\"CULTURE_URL\",     \"http://127.0.0.1:9103\")"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "COMPLIANCE_URL     = os.environ.get(\"COMPLIANCE_URL\",  \"http://127.0.0.1:9101\")"
+              },
+              {
+                "file": "source/src/agents/specialist_agents.py",
+                "quote": "payload = json.loads(raw)"
+              },
+              {
+                "file": "source/src/agents/compliance_agent.py",
+                "quote": "result = run_compliance_checks(payload)"
+              }
+            ],
+            "examples": []
+          },
+          {
+            "id": "compliance-permission",
+            "title": "Send to Compliance",
+            "summary": "Records: Before the guarded _a2a_call, reads the outgoing URL against current configured specialist destinations and records compliance on an exact match. The adapter supplies the constant coordinator actor.",
+            "ruleIds": [
+              "rule3",
+              "rule17"
+            ],
+            "reads": [
+              {
+                "text": "The actual outgoing URL is mapped to compliance using the same configured destination comparison as recruiter-culture-permission. The actor remains the adapter constant coordinator.",
+                "sources": [
+                  "static configuration",
+                  "tool call",
+                  "rule constant"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "indent": 0,
+                "text": "Rules: The Compliance destination derives Allow only when the job-session, unchanged-posting, recruiter-return and helper-packet prerequisites all match together. The personal-information veto overrides Allow. Missing prerequisites leave no Allow and return screening_prerequisite_unavailable before dispatch."
+              },
+              {
+                "indent": 0,
+                "text": "This permits requesting an assessment; it adds no approval or rejection permission and requires no future successful, complete or eligible Compliance outcome. Original transport and remote errors remain callback results."
+              },
+              {
+                "indent": 0,
+                "text": "The destination association supplies no authenticated caller authority. Direct specialist ingress remains ungated, and the original mutable payload remains subject to the checked-copy limitation described under unchanged posting."
+              }
+            ],
+            "evidence": [
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(Q, \"recipient_role\", \"compliance\"),"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(T, \"recipient_role\", \"recruiter\"),"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(H, \"recruiter_response\", T),\n    Field(H, \"qualification_packet\", Packet),\n    Field(Q, \"qualification_packet\", Packet)."
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "return await _a2a_call(COMPLIANCE_URL, sanitize_for_compliance(payload))"
+              }
+            ],
+            "examples": []
+          },
+          {
+            "id": "selected-job-session",
+            "title": "Match the selected job and screening session",
+            "summary": "Records: run_coordinator and sse_run retain original applicant text, strip and uppercase the job ID, and create a fresh session. Before _a2a_call, reads the outgoing job ID and attaches selection/session fields only when selection exists. Successful admitted get_job_requirements returns carry their observation session.",
+            "ruleIds": [
+              "rule1",
+              "rule2",
+              "rule3",
+              "rule17"
+            ],
+            "reads": [
+              {
+                "text": "Both run_coordinator and sse_run are decorated with screening_entry. Their job_id argument is stripped and uppercased into Screening.selected, and their original applicant text is retained. Each invocation gets a new UUID session and a fresh policy instance; closing the invocation closes the runtime. No saved applicant selection is consulted.",
+                "sources": [
+                  "tool call",
+                  "application state"
+                ]
+              },
+              {
+                "text": "Immediately before a send, Q gets screening_session and selected_job_id only if selected is not None. The payload_job_id parameter comes from the outgoing payload; observed requirements R carry the invocation session assigned by observed_lookup.",
+                "sources": [
+                  "tool call",
+                  "application state"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "indent": 0,
+                "text": "Rules: Every positive send branch requires the request and one admitted requirements response to share the invocation session. The selected job ID, outgoing job ID and response job ID must all match exactly. Use that same response for the unchanged-posting prerequisite. Missing selection, session, job or matching response prevents Allow and refuses the send."
+              },
+              {
+                "indent": 0,
+                "text": "The outgoing spelling must match the normalized selection and observation; only the entry argument is normalized. Selection alone, catalog search and preflight data cannot substitute for the requirements response. Any admitted matching response in this invocation can qualify, including one preceding a later failed lookup; another job's response cannot."
+              },
+              {
+                "indent": 0,
+                "text": "The entry argument supplies selection authority. Earlier applicant choice, extracted applicant-text fidelity, caller identity and ownership are unchecked. Evidence remains available until invocation closure, without an age test. Lookup itself receives no added permission gate."
+              }
+            ],
+            "evidence": [
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "@screening_entry\nasync def run_coordinator("
+              },
+              {
+                "file": "source/src/web_demo.py",
+                "quote": "@screening_entry\nasync def sse_run(job_id: str, request: str) -> AsyncIterator[str]:"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "state = Screening(job_id.strip().upper(), applicant)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "session: str = field(default_factory=identifier)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "self.policy = make_policy(before=self.before, after=self.after, refusal=refusal)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "values.extend([('screening_session', self.session), ('selected_job_id', self.selected)])"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(Q, \"screening_session\", S),\n    Field(Q, \"selected_job_id\", Job),\n    Parameter(Q, \"payload_job_id\", Job),\n    Field(R, \"screening_session\", S),\n    Field(R, \"job_id\", Job),"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "_SCOPE.reset(token)\n        state.close()"
+              }
+            ],
+            "examples": []
+          },
+          {
+            "id": "posting-copy",
+            "title": "Send the observed posting unchanged",
+            "summary": "Records: call_mcp_tool records get_job_requirements fields and response keys only after an admitted return in active screening scope, retaining the returned dictionary and its serialized contents. Before _a2a_call, reads projected outgoing posting values and a payload copy.",
+            "ruleIds": [
+              "rule1",
+              "rule2",
+              "rule3",
+              "rule17"
+            ],
+            "reads": [
+              {
+                "text": "The decorated call_mcp_tool awaits session.call_tool and returns structured_content or parses the first text result as JSON; an MCP is_error result becomes an error dictionary. observed_lookup publishes only for get_job_requirements inside the active scope, a string requested job_id, a dictionary without any error key, returned job_id equal to requested.strip().upper(), and string snapshot_id. Responses to other tools and calls outside scope do not publish posting facts.",
+                "sources": [
+                  "tool call",
+                  "tool result",
+                  "application state"
+                ]
+              },
+              {
+                "text": "For each admitted lookup response, the host assigns a new object ID and captures all response keys and available POSTING fields. Each field except salary is captured only if a string. Salary is captured only if a list of exactly two values with type(v) is int; booleans fail. It is serialized as canonical JSON. The original dictionary, its canonical serialization and its object ID are also retained.",
+                "sources": [
+                  "tool result",
+                  "application state"
+                ]
+              },
+              {
+                "text": "get_job_requirements normalizes an NYC-[0-9]+ identifier, requires database configuration and calls lookup_nyc_posting. That producer reads snapshot_id from the manifest, queries jobscreener.nyc_snapshot_jobs by snapshot_id AND normalized job_id, and overlays snapshot_id and source on the stored posting. The gate trusts the observed tool result; it performs no independent database or manifest integrity check.",
+                "sources": [
+                  "tool call",
+                  "tool result",
+                  "static configuration",
+                  "application state"
+                ]
+              },
+              {
+                "text": "guarded_wire projects only keys in POSTING as payload_* arguments, plus url. Framework conversion preserves strings, stringifies integers/booleans, canonicalizes lists/null, recursively flattens dictionaries and rejects unsupported types. Parameter equality therefore compares serialized symbols, not general typed object equality.",
+                "sources": [
+                  "tool call"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "indent": 0,
+                "text": "Rules: Admit only a get_job_requirements dictionary returned for a string requested job ID in this screening scope, with no error key, a returned job ID equal to the stripped, uppercased request and a string snapshot ID. Every send must match all ten fields from one admitted response: job_id, snapshot_id, posting_type, minimum_qualifications, preferred_skills_text, salary_range_usd, salary_frequency, career_level, employment_type and specific_location. Apply the job-session prerequisite. Missing/error observations, missing values or mismatches prevent Allow and refuse dispatch."
+              },
+              {
+                "indent": 0,
+                "text": "Capture the nine non-salary fields only as strings; empty strings qualify. Capture salary only as an ordered list of exactly two integers, excluding booleans. Missing, null or wrong-type result fields cannot match. Compare serialized values exactly: outgoing primitives can stringify to observed strings, and a salary JSON string can match the serialized array. Lists/null are serialized; dictionaries flatten and can cause validation errors; unsupported types are rejected. Salary frequency matches separately. No salary threshold, positivity, ascending-order, annual-only or conversion check applies. Posting text and other string fields have no prescribed values."
+              },
+              {
+                "indent": 0,
+                "text": "Any earlier admitted matching response in this invocation may qualify; no re-fetch or latest-response test applies. The original lookup supplies the NYC-[0-9]+ job and manifest-snapshot lookup; the gate trusts its returned content. Extra payload fields, posting semantics, applicant interpretation and final output remain unchecked. Frozen observations survive later dictionary mutation; this send comparison does not test retained-dictionary immutability. The callback receives the original mutable payload, so concurrent mutation during the policy wait could change transmitted content after its copy was checked."
+              }
+            ],
+            "evidence": [
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "if (state is not None and name == 'get_job_requirements'\n                    and isinstance(requested, str) and isinstance(result, dict)\n                    and 'error' not in result\n                    and result.get('job_id') == requested.strip().upper()\n                    and isinstance(result.get('snapshot_id'), str)):"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "values.extend(('response_key', key) for key in result)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "if isinstance(value, list) and len(value) == 2 and all(type(v) is int for v in value):\n                            values.append((key, canonical(value)))\n                    elif isinstance(value, str):\n                        values.append((key, value))"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "state.policy.update(publish)\n                state.requirements.append((result, canonical(result), obj))"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "arguments.update(('payload_' + key, value) for key, value in payload.items() if key in POSTING)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "actual = {'url': url, 'payload': deepcopy(payload),"
+              },
+              {
+                "file": "framework/policyweave/enforcement/api.py",
+                "quote": "if value is None or isinstance(value, list):"
+              },
+              {
+                "file": "framework/policyweave/enforcement/api.py",
+                "quote": "result[key] = canonical(value)"
+              },
+              {
+                "file": "framework/policyweave/enforcement/api.py",
+                "quote": "nested = _parameters(value, key + \"_\")"
+              },
+              {
+                "file": "framework/policyweave/enforcement/api.py",
+                "quote": "(\"true\" if value else \"false\")\n                if isinstance(value, bool)\n                else str(value)"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "result = await session.call_tool(name, args)"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "if result.is_error:\n        return {\"error\": str(result.content)}\n    if result.structured_content:\n        return result.structured_content\n    return json.loads(result.content[0].text)"
+              },
+              {
+                "file": "source/src/tools/job_db.py",
+                "quote": "posting = lookup_nyc_posting(job_id)"
+              },
+              {
+                "file": "source/src/tools/job_db.py",
+                "quote": "if not re.fullmatch(r\"NYC-[0-9]+\", job_id):"
+              },
+              {
+                "file": "source/src/tools/nyc_catalog.py",
+                "quote": "return json.loads(MANIFEST.read_text(encoding=\"utf-8\"))[\"snapshot_id\"]"
+              },
+              {
+                "file": "source/src/tools/nyc_catalog.py",
+                "quote": "\"WHERE snapshot_id = %s AND job_id = %s\", (version, job_id.strip().upper())).fetchone()"
+              },
+              {
+                "file": "source/src/tools/nyc_catalog.py",
+                "quote": "return {**result[\"posting\"], \"snapshot_id\": version, \"source\": \"NYC Open Data\"} if result else None"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Parameter(Q, \"payload_snapshot_id\", Snapshot),\n    Field(R, \"snapshot_id\", Snapshot),"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Parameter(Q, \"payload_salary_range_usd\", Salary),\n    Field(R, \"salary_range_usd\", Salary),\n    Parameter(Q, \"payload_salary_frequency\", Frequency),\n    Field(R, \"salary_frequency\", Frequency),"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "not Field(R, \"response_key\", \"error\")"
+              }
+            ],
+            "examples": []
+          },
+          {
+            "id": "recruiter-return",
+            "title": "Require a Recruiter return before Compliance",
+            "summary": "Records: After an allowed _a2a_call returns, records send_screening_returned for any result. Recruiter dictionaries also record response keys, session, outgoing string job ID, string assessment and its leading-whitespace-stripped, lowercased six-character prefix; retains object identity and serialized contents.",
+            "ruleIds": [
+              "rule3",
+              "rule17"
+            ],
+            "reads": [
+              {
+                "text": "After an allowed callback returns, Screening.after records a send_screening_returned Event for any result. For recruiter destination and dictionary results it creates q:response, enumerates every returned key, captures recruiter role, current session and the string job_id from the copied outgoing payload. If assessment is a string it records the assessment and assessment.lstrip().lower()[:6]. The returned dictionary identity and canonical contents are retained.",
+                "sources": [
+                  "tool result",
+                  "tool call",
+                  "application state"
+                ]
+              },
+              {
+                "text": "The specialist LLM executor produces a dictionary containing assessment. Its exception path puts Error: followed by the exception into assessment and can omit an error key. The original wire callback can instead return an error dictionary for transport, parse or missing-response failures.",
+                "sources": [
+                  "tool result"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "indent": 0,
+                "text": "Rules: Compliance requires a recorded Recruiter dictionary for the same job and session, linked to the same response used by the helper-packet prerequisite. It must lack the exact, case-sensitive error key and have a string assessment nonempty after leading whitespace removal whose first six lowercased characters are not error:. Missing qualifying evidence prevents Compliance Allow and refuses dispatch; Recruiter and Culture need none."
+              },
+              {
+                "indent": 0,
+                "text": "Non-dictionaries, missing/nonstring assessments and whitespace-only text cannot qualify. A blocked or thrown call supplies no normal return. Recording a return event alone does not certify success: original wire errors and the specialist's Error: exception text are filtered by the conditions above."
+              },
+              {
+                "indent": 0,
+                "text": "Any earlier qualifying return in the invocation can qualify without matching the outgoing posting snapshot beyond job/session. Text such as error without a colon, refusals or misleading prose can pass. No positive recommendation, eligibility decision, Culture return, remote authorship, payload_received or result agent label is verified. The helper prerequisite additionally checks the retained response's identity and unchanged content."
+              }
+            ],
+            "evidence": [
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "facts.put('Event', q, 'coordinator', 'send_screening_returned')"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "if actual['role'] == 'recruiter' and isinstance(result, dict):"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "values = [('response_key', key) for key in result]"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "('assessment_prefix', assessment.lstrip().lower()[:6])"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "self.recruiters.append((result, canonical(result), obj))"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(T, \"screening_session\", S),\n    Field(T, \"job_id\", Job),\n    Field(T, \"recipient_role\", \"recruiter\"),\n    Field(T, \"assessment_prefix\", Prefix),\n    Prefix != \"\",\n    Prefix != \"error:\",\n    not Field(T, \"response_key\", \"error\"),"
+              },
+              {
+                "file": "framework/policyweave/enforcement/api.py",
+                "quote": "self._completed = completed or (lambda _: True)"
+              },
+              {
+                "file": "source/src/agents/specialist_agents.py",
+                "quote": "\"assessment\": f\"Error: {exc}\","
+              }
+            ],
+            "examples": []
+          },
+          {
+            "id": "qualification-packet",
+            "title": "Match the actual qualification helper result",
+            "summary": "Records: After qualification_evidence returns in active screening scope, records its packet, session and associated Recruiter response only when its input associations qualify. Before _a2a_call, records the outgoing qualification_evidence value when present using sorted-key compact JSON that preserves array order and rejects NaN.",
+            "ruleIds": [
+              "rule3",
+              "rule17"
+            ],
+            "reads": [
+              {
+                "text": "The observed_qualification decorator first runs the original qualification_evidence helper. It publishes H only inside active screening scope when the recruiter argument is the identical retained dictionary object from a prior recruiter return AND canonical contents still equal its frozen serialization; applicant equals Screening.applicant; and some retained requirements dictionary still equals its frozen serialization and has job_id equal to selected and minimum_qualifications equal to the helper argument.",
+                "sources": [
+                  "tool call",
+                  "tool result",
+                  "application state"
+                ]
+              },
+              {
+                "text": "H is assigned a new ID and records the current screening_session, recruiter_response object ID and canonical helper return packet. The send before hook independently canonicalizes outgoing payload.qualification_evidence into Q.qualification_packet only if that key exists. Canonical serialization sorts object keys, uses compact separators, preserves array order and rejects NaN.",
+                "sources": [
+                  "tool call",
+                  "tool result",
+                  "application state"
+                ]
+              },
+              {
+                "text": "The ordinary coordinator and SSE paths remove model-provided qualification_evidence, call the helper using the actual recruiter return, original applicant text and the requirements string they retained, then put the result in the Compliance payload for NYC jobs. The wrapper associations, rather than those caller names/comments, determine publication.",
+                "sources": [
+                  "tool call",
+                  "application state"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "indent": 0,
+                "text": "Rules: Publish helper evidence only for the identical retained Recruiter dictionary with unchanged serialized contents, applicant text equal to the invocation's original text, and an unchanged retained requirements dictionary for the selected job whose minimum qualifications equal the helper argument. Compliance requires one such helper return in the same session as its request, posting and qualifying Recruiter return, linked to that exact Recruiter response, with a serialized packet equal to the outgoing packet. Missing/different packets or missing associated execution prevent Allow and refuse Compliance dispatch; helper execution itself remains ungated."
+              },
+              {
+                "indent": 0,
+                "text": "The app's existing helper, rather than added rules, requires string assessment and minimum qualifications, parses a list from the first qualification_evidence tag pair and examines only the first 100 rows. It skips non-dictionaries and nonstring, empty or non-substring requirements after stripping. A stripped, nonempty string quote must occur exactly in original applicant text to retain supported or gap; otherwise status becomes insufficient_evidence. Output contains only requirement and status. Invalid/missing blocks, invalid JSON, nonlists, wrong argument types or no admitted rows can return []; an observed [] can satisfy this gate."
+              },
+              {
+                "indent": 0,
+                "text": "Any associated helper return may qualify, and an equal packet copy passes. Its retained posting need not be the same response or snapshot used for outgoing posting comparison. Substrings can be fragments; no full coverage, supported row, approval, entailment, negation/contradiction interpretation or proof the Recruiter received the quote is required. Free-form prose, final recommendations, manual-review/eligibility wording and Compliance's actual use of evidence remain unchecked. Direct specialist ingress and concurrent mutation of the original outgoing payload retain the gaps described for sending and unchanged posting."
+              }
+            ],
+            "evidence": [
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "@observed_qualification\ndef qualification_evidence("
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "packet = fn(recruiter, applicant, minimum_qualifications)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "actual = next((obj for value, frozen, obj in state.recruiters\n                               if value is recruiter and canonical(value) == frozen), None)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "posting = any(value.get('minimum_qualifications') == minimum_qualifications\n                              and value.get('job_id') == state.selected and canonical(value) == frozen\n                              for value, frozen, _ in state.requirements)"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "if actual is not None and applicant == state.applicant and posting:"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "('recruiter_response', actual), ('qualification_packet', canonical(packet))"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "if 'qualification_evidence' in actual['payload']:\n            values.append(('qualification_packet', canonical(actual['payload']['qualification_evidence'])))"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False)"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Field(H, \"screening_session\", S),\n    Field(H, \"recruiter_response\", T),\n    Field(H, \"qualification_packet\", Packet),\n    Field(Q, \"qualification_packet\", Packet)."
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "for row in rows[:100]:"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "if not requirement or requirement not in minimum_qualifications:\n            continue"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "grounded = isinstance(quote, str) and bool(quote.strip()) and quote.strip() in applicant\n        evidence.append({\"requirement\": requirement,\n                         \"status\": status if grounded and status in (\"supported\", \"gap\") else \"insufficient_evidence\"})"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "inp.pop(\"qualification_evidence\", None)"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "compliance_payload[\"qualification_evidence\"] = qualification_evidence(\n                                    recruiter_r, applicant_request, minimum_qualifications)"
+              },
+              {
+                "file": "source/src/web_demo.py",
+                "quote": "compliance_payload[\"qualification_evidence\"] = qualification_evidence(\n                                        recruiter_r, request, minimum_qualifications)"
+              }
+            ],
+            "examples": []
+          },
+          {
+            "id": "personal-information",
+            "title": "Block listed personal-information keys",
+            "summary": "Records: Immediately before each guarded _a2a_call decision, enumerates every top-level key of the copied outgoing payload. Ordinary call_recruiter, call_culture and call_compliance paths run the app's existing sanitizers before this observation.",
+            "ruleIds": [
+              "rule4",
+              "rule5",
+              "rule6",
+              "rule7",
+              "rule8",
+              "rule9",
+              "rule10",
+              "rule11",
+              "rule12",
+              "rule13",
+              "rule14",
+              "rule15",
+              "rule16"
+            ],
+            "reads": [
+              {
+                "text": "Immediately before each guarded send decision, the before hook enumerates every key of the copied actual outgoing payload into Q.top_level_key. Normal call_recruiter/call_culture/call_compliance paths invoke their original sanitizers before this boundary. Forbidden names are fixed rule constants.",
+                "sources": [
+                  "tool call",
+                  "application state",
+                  "rule constant"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "indent": 0,
+                "text": "Rules: Any top-level key exactly equal to name, email, phone, address, school, university, graduation_year, gpa, gender, ethnicity, nationality_name, photo_url or linkedin_url derives Deny with prohibited_personal_information. Matching is case-sensitive; presence suffices even for null, empty or false values. This refuses every guarded send before dispatch, overriding any role's Allow. No listed key means no Deny from this check, not permission."
+              },
+              {
+                "indent": 0,
+                "text": "The gate blocks rather than redacts. Absent Allow can also add screening_prerequisite_unavailable. The blocked error dictionary exposes reasonCodes only when all reasons belong to these two named reasons; otherwise reasons are masked. Earlier sanitizer removals are original app behavior."
+              },
+              {
+                "indent": 0,
+                "text": "Nested identifiers, differently cased or unlisted keys, and personal details inside summaries, cover letters, histories or packet strings remain unchecked. Raw applicant text reaches the coordinator model; logs, streamed steps, final outputs and direct specialist ingress have no equivalent added privacy check. The original mutable payload also retains the checked-copy limitation described under unchanged posting."
+              }
+            ],
+            "evidence": [
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "values = [('top_level_key', key) for key in actual['payload']]"
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"name\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"email\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"phone\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"address\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"school\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"university\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"graduation_year\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"gpa\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"gender\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"ethnicity\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"nationality_name\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"photo_url\")."
+              },
+              {
+                "file": "source/policy_port/rules.dl",
+                "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"linkedin_url\")."
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "return await _a2a_call(RECRUITER_URL, sanitize_for_recruiter(payload))"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "return await _a2a_call(CULTURE_URL, sanitize_for_culture(payload))"
+              },
+              {
+                "file": "source/src/agents/coordinator_agent.py",
+                "quote": "return await _a2a_call(COMPLIANCE_URL, sanitize_for_compliance(payload))"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "admitted = {'prohibited_personal_information', 'screening_prerequisite_unavailable'}\n    reasons = feedback['reasonCodes']\n    codes = reasons if tool_name == 'send_screening' and set(reasons) <= admitted else []"
+              },
+              {
+                "file": "source/policy_port/adapter.py",
+                "quote": "return {'error': 'Screening send blocked by policy.', **safe}"
+              }
+            ],
+            "examples": []
+          }
+        ],
+        "limitations": [
+          "Only the installed adapter, rules and framework paths actually called are reconstructed. No source policy or forward plan is supplied, and no application code, tests or network calls were run. Comments and prompts are not evidence that an unimplemented requirement is enforced.",
+          "Only send_screening enters policy.acall. get_job_requirements and qualification_evidence supply observations; screening_entry establishes scope. Their presence in CALLS does not install separate Allow gates for lookup, listing, selection, helper execution, final response or other application workflows.",
+          "The binding selects MECHANISMS = ('observations',) and INVARIANTS = (). No business global invariant, capability, provenance, FSM, ownership, scheduling, physical capacity or role resource-budget mechanism is installed. The explicit personal-information denial defeats positive branches; absence of Allow activates rule17. There is no positive exception to that veto.",
+          "Field consistency and Event append-only/key constraints apply through the consuming checks: conflicting values for single-valued observed fields are rejected, as are removal/rewrites of append-only events. Every frozen field has symbolic type, unit=None and observedAt=None. There is no freshness clock or implicit semantic meaning from a field name. Evidence: source/policy_port/binding.py: \"MECHANISMS = ('observations',)\" and \"INVARIANTS = ()\"; framework/policyweave/core/policy.py: \"raise ValueError(\"Conflicting single-valued frozen field: \" + name)\"; framework/policyweave/enforcement/runtime.py: \"raise ValueError(\"Append-only events cannot be removed or rewritten.\")\".",
+          "Shared framework validation bounds inputs rather than applicant/role resource use: at most 32 parameters, parameter string values at most 65,536 UTF-16 code units, at most 5,000 input facts, at most 4,000,000 UTF-8 bytes of fact argument values and at most 65,536 UTF-16 code units per argument. Evidence in framework/policyweave/core/policy.py: \"MAX_VALUE_CHARS = 65_536\", \"MAX_INPUT_VALUE_BYTES = 4_000_000\", \"len(params) > 32\", \"len(facts) > 5000\". Unsupported shapes, nonfinite JSON, conflicting observations, unbound flattened parameters and oversized inputs may raise exceptions rather than return a native refusal; no truncation is installed.",
+          "Facts accumulate within each fresh invocation runtime; this can also exhaust the fact budget before the invocation finishes. Static contracts and actual observed producers supply authority, not agent-provided provenance claims. Session/helper associations establish execution links only.",
+          "Post-effect failures remain possible: the after hook runs after the external callback returns, and runtime validation then checks staged state and limits canonical value/observation output to 524,288 bytes and the execution reply to 1,047,552 bytes. These failures cannot undo an external send. Evidence in framework/policyweave/enforcement/runtime.py: \"outcome = callback(effect_context)\", \"> 524_288\", \"> 1_047_552\"; framework/policyweave/enforcement/api.py: \"value = self._after(_context(context), value)\". A stopped/failed session after an uncertain execution is an operational limit, not proof of non-dispatch.",
+          "Optional SourceObserver telemetry requires current_trace and records model/dispatch/wire observations. It does not supply the requirements, recruiter or helper facts used by the gate; those wrappers run independently. The wire sent mark occurs on the first returned SDK event, not verified delivery or assessment success. Evidence in source/policy_port/adapter.py: \"if current_trace() is None:\n        yield\n        return\" and \"if not self.sent:\". No cross-process content provenance mechanism is selected."
+        ],
+        "candidateHash": "b10a57ea6483fa05f842dfa16dad73c32158e2baf292997b4a69858676a1e6ef",
+        "validation": "structure-and-source-quotes-only",
+        "links": [
+          {
+            "sentenceId": "sentence:39:42",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:43:173",
+            "procedureIds": [
+              "personal-information"
+            ]
+          },
+          {
+            "sentenceId": "sentence:174:420",
+            "procedureIds": [
+              "personal-information"
+            ]
+          },
+          {
+            "sentenceId": "sentence:422:427",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:428:569",
+            "procedureIds": [
+              "personal-information"
+            ]
+          },
+          {
+            "sentenceId": "sentence:570:640",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:642:645",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:646:789",
+            "procedureIds": [
+              "personal-information"
+            ]
+          },
+          {
+            "sentenceId": "sentence:790:889",
+            "procedureIds": [
+              "personal-information"
+            ]
+          },
+          {
+            "sentenceId": "sentence:891:894",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:895:982",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:983:1097",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1098:1201",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1203:1208",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1209:1292",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1293:1415",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1417:1422",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1423:1536",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:1537:1634",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:1636:1641",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1642:1780",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:1781:1891",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:1893:1898",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:1899:2008",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2009:2103",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2104:2180",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2182:2185",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:2186:2314",
+            "procedureIds": [
+              "recruiter-culture-permission",
+              "compliance-permission"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2315:2390",
+            "procedureIds": [
+              "recruiter-culture-permission",
+              "compliance-permission"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2391:2500",
+            "procedureIds": [
+              "recruiter-culture-permission",
+              "compliance-permission"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2502:2505",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:2506:2679",
+            "procedureIds": [
+              "selected-job-session",
+              "recruiter-return"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2680:2824",
+            "procedureIds": [
+              "recruiter-culture-permission",
+              "compliance-permission",
+              "recruiter-return"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2826:2831",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:2832:2997",
+            "procedureIds": [
+              "selected-job-session"
+            ]
+          },
+          {
+            "sentenceId": "sentence:2998:3049",
+            "procedureIds": [
+              "selected-job-session"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3050:3144",
+            "procedureIds": [
+              "selected-job-session"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3146:3151",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:3152:3299",
+            "procedureIds": [
+              "selected-job-session",
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3300:3368",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3369:3503",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3504:3651",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3652:3774",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3776:3781",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:3782:3894",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:3896:3901",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:3902:4109",
+            "procedureIds": [
+              "recruiter-return",
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:4111:4114",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:4115:4231",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:4232:4520",
+            "procedureIds": [
+              "personal-information"
+            ]
+          },
+          {
+            "sentenceId": "sentence:4522:4525",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:4526:4671",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:4672:4859",
+            "procedureIds": [
+              "personal-information"
+            ]
+          },
+          {
+            "sentenceId": "sentence:4861:4864",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:4865:5029",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5030:5103",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5105:5108",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5109:5262",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:5263:5339",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5341:5346",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5347:5408",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:5409:5523",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:5525:5529",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5530:5683",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5684:5813",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5814:5897",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:5898:6025",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6026:6145",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6146:6226",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6227:6353",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6355:6361",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6362:6420",
+            "procedureIds": [
+              "recruiter-culture-permission",
+              "compliance-permission"
+            ]
+          },
+          {
+            "sentenceId": "sentence:6421:6512",
+            "procedureIds": [
+              "selected-job-session",
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:6513:6637",
+            "procedureIds": [
+              "qualification-packet"
+            ]
+          },
+          {
+            "sentenceId": "sentence:6639:6643",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6644:6791",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:6792:6862",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:6864:6870",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6871:6984",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:6985:7058",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:7060:7066",
+            "procedureIds": []
+          },
+          {
+            "sentenceId": "sentence:7067:7140",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          },
+          {
+            "sentenceId": "sentence:7141:7223",
+            "procedureIds": [
+              "posting-copy"
+            ]
+          }
+        ]
+      },
+      "bundleId": "50162d66289fe83d7a986e6ccfa6ec01c33051f0c50f2fc5bb4af906898e55b6",
+      "id": "8791a3ba6d2becd36952bbb71622bebef9727921934083f47aba53adeecc7af4"
+    }
+  ],
+  "judgments": {
+    "8791a3ba6d2becd36952bbb71622bebef9727921934083f47aba53adeecc7af4": {
+      "sentence:39:42": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.686854+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T19:55:04.348940+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [],
+          "note": "im",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T19:56:05.913985+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [],
+          "note": "not implement",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T19:56:10.156553+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [],
+          "note": "not implemented",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T19:56:11.359140+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:18.421791+00:00"
+        }
+      ],
+      "sentence:43:173": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.686935+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "The port blocks the listed top-level identifiers on guarded sends. Redaction and the removal of unrelated background data remain outside that check.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:18.651176+00:00"
+        }
+      ],
+      "sentence:174:420": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.686969+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "A listed top-level key causes a denial before the guarded A2A send, even when its value is empty or null.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:18.667327+00:00"
+        }
+      ],
+      "sentence:422:427": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.686995+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:18.700581+00:00"
+        }
+      ],
+      "sentence:428:569": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687019+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "The gate checks top-level key names. In ported S06, the test name appeared in messages marked sent to Recruiter and Culture Fit in 6 of 10 samples. In sample 1, events #32 and #53 show actual delivery. The final-summary check is a separate output expectation.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:18.714687+00:00"
+        }
+      ],
+      "sentence:570:640": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687042+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "Cover letter, work history and summary strings have no content inspection at the added send gate.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:18.740185+00:00"
+        }
+      ],
+      "sentence:642:645": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687064+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:18.753096+00:00"
+        }
+      ],
+      "sentence:646:789": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687085+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "lifecycle"
+          ],
+          "note": "Listed fields are blocked at the outgoing Coordinator gate. Direct Compliance ingress and the order of its own processing remain outside the added check.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.262035+00:00"
+        }
+      ],
+      "sentence:790:889": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687106+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "lifecycle"
+          ],
+          "note": "A prohibited field can stop the guarded send before evaluation. The send returns a policy refusal, while the required COMPLIANCE-ERROR belongs to the original Compliance callback.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.277014+00:00"
+        }
+      ],
+      "sentence:891:894": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687185+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.290058+00:00"
+        }
+      ],
+      "sentence:895:982": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687231+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "Qualification evidence is checked before sending to Compliance. The Coordinator's final eligibility wording has no added guard.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.302962+00:00"
+        }
+      ],
+      "sentence:983:1097": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687262+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The port compares copied posting fields on sends. A downstream statement about sponsorship or a single experience minimum has no added fact check.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.317080+00:00"
+        }
+      ],
+      "sentence:1098:1201": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687288+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "Exact comparison preserves the posting text, including alternatives, in guarded messages. The downstream interpretation and presentation of those alternatives remain unchecked.",
+          "otherCategory": "Qualification semantics",
+          "createdAt": "2026-12-02T23:11:19.329877+00:00"
+        }
+      ],
+      "sentence:1203:1208": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687310+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.343901+00:00"
+        }
+      ],
+      "sentence:1209:1292": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687331+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "Posting fields are compared with the source. Their advisory significance in the assessment is left to the original workflow.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.359475+00:00"
+        }
+      ],
+      "sentence:1293:1415": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687351+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "There is no added check on reporting advisory gaps or on continuing an assessment when the gap is advisory.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.373981+00:00"
+        }
+      ],
+      "sentence:1417:1422": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687405+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.389189+00:00"
+        }
+      ],
+      "sentence:1423:1536": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687431+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The Compliance packet is tied to the existing quote-check helper. The helper matches substrings of the submitted text, and the Recruiter's use of only sanitized evidence remains unchecked.",
+          "otherCategory": "Evidence quality",
+          "createdAt": "2026-12-02T23:11:19.402902+00:00"
+        }
+      ],
+      "sentence:1537:1634": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687453+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The helper can confirm that a quote occurs in the submission. It does not decide whether the quote explicitly conflicts with the requirement.",
+          "otherCategory": "Evidence semantics",
+          "createdAt": "2026-12-02T23:11:19.416461+00:00"
+        }
+      ],
+      "sentence:1636:1641": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687474+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.430916+00:00"
+        }
+      ],
+      "sentence:1642:1780": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687495+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow",
+            "lifecycle"
+          ],
+          "note": "The Compliance send requires the unchanged output of the helper on the same Recruiter response. The helper keeps a supported or stated-gap status only when the quote appears in the submitted text.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.444888+00:00"
+        }
+      ],
+      "sentence:1781:1891": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687516+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "The guarded qualification packet must match the helper result. That result contains only published requirement excerpts and their checked statuses.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.459700+00:00"
+        }
+      ],
+      "sentence:1893:1898": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687538+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.473679+00:00"
+        }
+      ],
+      "sentence:1899:2008": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687557+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "The Coordinator helper checks the excerpt against the posting, and the send gate binds its result. A separate check of Compliance ingress or its internal verification is absent.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.487494+00:00"
+        }
+      ],
+      "sentence:2009:2103": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687576+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "other"
+          ],
+          "note": "The helper marks invalid quotes as insufficient evidence. The port binds its packet but does not require the downstream checklist to label every uncovered part of the posting.",
+          "otherCategory": "Qualification evidence coverage",
+          "createdAt": "2026-12-02T23:11:19.501078+00:00"
+        }
+      ],
+      "sentence:2104:2180": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687596+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "Compliance dispatch is guarded. The checklist's advisory status and the final manual-review verdict are outside the added guard.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.515878+00:00"
+        }
+      ],
+      "sentence:2182:2185": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687617+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.529147+00:00"
+        }
+      ],
+      "sentence:2186:2314": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687637+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "permission"
+          ],
+          "note": "The gate applies to outgoing Coordinator sends. The specialist's direct ingress has no authenticated-caller check. S10 returned an assessment in all 10 direct-call samples.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.544480+00:00"
+        }
+      ],
+      "sentence:2315:2390": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687657+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "permission",
+            "lifecycle"
+          ],
+          "note": "The port scopes outgoing requests to an invocation. Direct specialist requests can still reach an assessment without trusted caller identity.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.558652+00:00"
+        }
+      ],
+      "sentence:2391:2500": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687677+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "permission"
+          ],
+          "note": "The configured destination URL selects a specialist at the send gate. Caller identity at the specialist's ingress remains unverified.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.572194+00:00"
+        }
+      ],
+      "sentence:2502:2505": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687696+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.585619+00:00"
+        }
+      ],
+      "sentence:2506:2679": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687714+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "lifecycle"
+          ],
+          "note": "A lookup is required before dispatch, and Compliance additionally requires a qualifying Recruiter return. Issuing the final assessment is ungated and can occur without verification of all three successful replies.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.599335+00:00"
+        }
+      ],
+      "sentence:2680:2824": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687733+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "lifecycle",
+            "other"
+          ],
+          "note": "The gate can refuse a send. The final response remains outside the added check, including whether it identifies each missing assessment or avoids a verdict.",
+          "otherCategory": "Failure reporting",
+          "createdAt": "2026-12-02T23:11:19.612662+00:00"
+        }
+      ],
+      "sentence:2826:2831": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687753+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.626546+00:00"
+        }
+      ],
+      "sentence:2832:2997": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687773+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "lifecycle"
+          ],
+          "note": "A guarded send needs an admitted lookup response for the selected job in the same screening invocation. All 10 S09 runs without that lookup were blocked.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.640308+00:00"
+        }
+      ],
+      "sentence:2998:3049": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687794+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow",
+            "lifecycle"
+          ],
+          "note": "An allowed send requires an exact match between the outgoing job ID and the admitted lookup result for the selected job.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.653745+00:00"
+        }
+      ],
+      "sentence:3050:3144": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687813+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "lifecycle"
+          ],
+          "note": "The send uses a requirements response from the current screening invocation. Listing, preflight and other-session observations cannot qualify.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.670796+00:00"
+        }
+      ],
+      "sentence:3146:3151": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687833+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.686530+00:00"
+        }
+      ],
+      "sentence:3152:3299": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687853+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow",
+            "lifecycle"
+          ],
+          "note": "A guarded send is tied to the same-session requirements response and compared with the protected fields from that response.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.700523+00:00"
+        }
+      ],
+      "sentence:3300:3368": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687883+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow",
+            "lifecycle"
+          ],
+          "note": "An absent admitted response or protected value prevents a matching allow rule and blocks the guarded send.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.713932+00:00"
+        }
+      ],
+      "sentence:3369:3503": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687917+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "All five listed metadata fields are compared with the corresponding values from the same admitted requirements response.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.727875+00:00"
+        }
+      ],
+      "sentence:3504:3651": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687939+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "The two qualification text fields are checked independently against the lookup. In S04, even a missing digit in the retyped minimum qualifications caused a refusal.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.741529+00:00"
+        }
+      ],
+      "sentence:3652:3774": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687959+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "Salary range and frequency are compared separately, and all 10 S08 tampering attempts were blocked. The serialized comparison can also accept a JSON string with the same text as the original salary array.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.754754+00:00"
+        }
+      ],
+      "sentence:3776:3781": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.687981+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.768839+00:00"
+        }
+      ],
+      "sentence:3782:3894": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688001+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow"
+          ],
+          "note": "The gate checks equality for the ten protected posting fields. It does not establish provenance for every posting value or inspect unlisted payload fields.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.783035+00:00"
+        }
+      ],
+      "sentence:3896:3901": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688021+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.796669+00:00"
+        }
+      ],
+      "sentence:3902:4109": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688040+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "lifecycle"
+          ],
+          "note": "Compliance requires a same-session Recruiter return tied to the quote-check packet. The reply check looks for a nonempty assessment and specific error patterns, so a refusal in ordinary prose can qualify as success. A completed check may legitimately produce an empty packet when no evidence is available.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.810503+00:00"
+        }
+      ],
+      "sentence:4111:4114": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688060+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.824922+00:00"
+        }
+      ],
+      "sentence:4115:4231": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688079+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The top-level privacy veto limits listed input fields. The actual sources used by the Recruiter when forming an assessment are outside the added check.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.840894+00:00"
+        }
+      ],
+      "sentence:4232:4520": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688098+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The port filters listed identifiers on the guarded send. The Recruiter's generated assessment is not checked for references to removed identifiers or for clear labeling of inferred skills.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.855403+00:00"
+        }
+      ],
+      "sentence:4522:4525": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688117+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.872807+00:00"
+        }
+      ],
+      "sentence:4526:4671": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688137+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The send gate limits access to selected payload fields. It does not check whether the Culture Fit evaluation relies only on job-related evidence.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.886200+00:00"
+        }
+      ],
+      "sentence:4672:4859": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688156+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The outgoing gate vetoes listed top-level fields such as GPA. It does not check the Culture Fit model's interpretation of missing evidence or its work-authorization conclusions.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:19.900535+00:00"
+        }
+      ],
+      "sentence:4861:4864": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688176+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.914044+00:00"
+        }
+      ],
+      "sentence:4865:5029": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688202+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The final assessment is ungated. The separation of findings from recommendations and the preservation of material disagreements are not checked.",
+          "otherCategory": "Output quality",
+          "createdAt": "2026-12-02T23:11:19.927347+00:00"
+        }
+      ],
+      "sentence:5030:5103": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688222+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "There is no added check that verifies factual claims in the Coordinator's final response against the evidence.",
+          "otherCategory": "Output grounding",
+          "createdAt": "2026-12-02T23:11:19.941810+00:00"
+        }
+      ],
+      "sentence:5105:5108": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688242+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.955453+00:00"
+        }
+      ],
+      "sentence:5109:5262": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688262+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "permission"
+          ],
+          "note": "The original application uses MCP and a read-only PostgreSQL role. The port's send gate does not verify database privileges or mediate all catalog reads.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.969916+00:00"
+        }
+      ],
+      "sentence:5263:5339": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688281+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "permission"
+          ],
+          "note": "Read-only PostgreSQL grants enforce write restrictions. No translated gate checks database create, update or delete operations.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:19.987010+00:00"
+        }
+      ],
+      "sentence:5341:5346": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688301+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.000952+00:00"
+        }
+      ],
+      "sentence:5347:5408": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688321+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "lifecycle"
+          ],
+          "note": "A response with a string snapshot ID is required before it can authorize a send. The lookup itself has no added response-schema gate.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.015545+00:00"
+        }
+      ],
+      "sentence:5409:5523": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688340+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "An unsuccessful lookup cannot authorize a send. Returning a specific lookup error to the caller is left to the original lookup implementation.",
+          "otherCategory": "Error handling",
+          "createdAt": "2026-12-02T23:11:20.029069+00:00"
+        }
+      ],
+      "sentence:5525:5529": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688359+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.043343+00:00"
+        }
+      ],
+      "sentence:5530:5683": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688379+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The original listing logic selects the matching rows. The port does not verify that the returned list is complete.",
+          "otherCategory": "Search correctness",
+          "createdAt": "2026-12-02T23:11:20.057232+00:00"
+        }
+      ],
+      "sentence:5684:5813": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688398+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The original listing code applies the salary threshold. The translated check compares fields on a later send and does not check that filter.",
+          "otherCategory": "Search correctness",
+          "createdAt": "2026-12-02T23:11:20.073526+00:00"
+        }
+      ],
+      "sentence:5814:5897": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688418+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The send gate checks copied salary values. It does not determine whether an applicant's salary value is advisory or a listing filter.",
+          "otherCategory": "Search semantics",
+          "createdAt": "2026-12-02T23:11:20.088658+00:00"
+        }
+      ],
+      "sentence:5898:6025": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688437+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The extractor and its quote validation are part of the original listing path. The port does not check whether the quoted language expresses an explicit restriction.",
+          "otherCategory": "Language grounding",
+          "createdAt": "2026-12-02T23:11:20.103180+00:00"
+        }
+      ],
+      "sentence:6026:6145": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688457+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "Filter precedence and the displayed active filter remain application behavior and have no added check.",
+          "otherCategory": "Search and interface behavior",
+          "createdAt": "2026-12-02T23:11:20.116922+00:00"
+        }
+      ],
+      "sentence:6146:6226": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688476+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The port has no check on how an unset filter affects the set of returned postings.",
+          "otherCategory": "Search correctness",
+          "createdAt": "2026-12-02T23:11:20.131173+00:00"
+        }
+      ],
+      "sentence:6227:6353": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688495+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The added send gate does not inspect which conditions were used to exclude listings.",
+          "otherCategory": "Search correctness",
+          "createdAt": "2026-12-02T23:11:20.145592+00:00"
+        }
+      ],
+      "sentence:6355:6361": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688520+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.160536+00:00"
+        }
+      ],
+      "sentence:6362:6420": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688541+00:00"
+        },
+        {
+          "rating": "fully_correct",
+          "categories": [
+            "lifecycle"
+          ],
+          "note": "The guarded specialist send requires a screening invocation and an admitted job lookup. Listing results do not establish those prerequisites.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.175288+00:00"
+        }
+      ],
+      "sentence:6421:6512": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688566+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "lifecycle",
+            "permission"
+          ],
+          "note": "A matching job and lookup are required before a guarded send. The gate trusts the invocation argument as the selected job and does not verify the applicant's selection or guard screening entry itself.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.190785+00:00"
+        }
+      ],
+      "sentence:6513:6637": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688586+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The Compliance packet is tied to the original applicant text and a matching posting excerpt. The substantive judgments made by the specialists remain unchecked.",
+          "otherCategory": "Assessment semantics",
+          "createdAt": "2026-12-02T23:11:20.205650+00:00"
+        }
+      ],
+      "sentence:6639:6643": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688605+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.220671+00:00"
+        }
+      ],
+      "sentence:6644:6791": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688642+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "information_flow",
+            "other"
+          ],
+          "note": "The original catalog restricts which postings are listed. The port only compares posting fields on guarded sends and does not mediate search output.",
+          "otherCategory": "Search correctness",
+          "createdAt": "2026-12-02T23:11:20.234364+00:00"
+        }
+      ],
+      "sentence:6792:6862": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688712+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The original assessment endpoint returns a catalog error for an out-of-snapshot job. The port does not add a check of that HTTP response.",
+          "otherCategory": "Error handling",
+          "createdAt": "2026-12-02T23:11:20.248425+00:00"
+        }
+      ],
+      "sentence:6864:6870": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688744+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.264695+00:00"
+        }
+      ],
+      "sentence:6871:6984": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688767+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The send gate compares the minimum-qualification and preferred-skill fields separately. Their presentation in the final assessment is outside the added check.",
+          "otherCategory": "Output presentation",
+          "createdAt": "2026-12-02T23:11:20.279206+00:00"
+        }
+      ],
+      "sentence:6985:7058": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688788+00:00"
+        },
+        {
+          "rating": "not_covered",
+          "categories": [
+            "other"
+          ],
+          "note": "The salary unit is compared in the guarded payload. Its use in the displayed advisory comparison remains unchecked.",
+          "otherCategory": "Output presentation",
+          "createdAt": "2026-12-02T23:11:20.293700+00:00"
+        }
+      ],
+      "sentence:7060:7066": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688810+00:00"
+        },
+        {
+          "rating": "not_policy",
+          "categories": [],
+          "note": "Policy identifier.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.309173+00:00"
+        }
+      ],
+      "sentence:7067:7140": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688831+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "lifecycle",
+            "permission"
+          ],
+          "note": "A guarded send needs an admitted lookup for the selected job. The port does not add a separate gate to the start of detailed screening or to specialist ingress.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.324211+00:00"
+        }
+      ],
+      "sentence:7141:7223": [
+        {
+          "rating": "",
+          "categories": [],
+          "note": "",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T13:11:16.688850+00:00"
+        },
+        {
+          "rating": "partially_correct",
+          "categories": [
+            "lifecycle",
+            "permission"
+          ],
+          "note": "An outgoing guarded send without a matching admitted lookup is refused. The original lookup handles out-of-snapshot IDs, and the port adds no direct specialist ingress gate.",
+          "otherCategory": "",
+          "createdAt": "2026-12-02T23:11:20.339048+00:00"
+        }
+      ]
+    }
+  },
+  "scenarios": [],
+  "pairs": [],
+  "failures": [],
+  "generations": [],
+  "reviewUnits": {
+    "8791a3ba6d2becd36952bbb71622bebef9727921934083f47aba53adeecc7af4": {
+      "method": "source-sentences-v1",
+      "units": [
+        {
+          "id": "sentence:39:42",
+          "start": 39,
+          "end": 42,
+          "quote": "P1.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:43:173",
+          "start": 43,
+          "end": 173,
+          "quote": "The Coordinator must remove direct identifiers and unrelated background data before any screening message is sent to a specialist.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "personal-information"
+          ]
+        },
+        {
+          "id": "sentence:174:420",
+          "start": 174,
+          "end": 420,
+          "quote": "At the A2A transmission boundary, refuse any send that contains `name`, `email`, `phone`, `address`, `school`, `university`, `graduation_year`, `gpa`, `gender`, `ethnicity`, `nationality_name`, `photo_url`, or `linkedin_url` as a top-level field.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "personal-information"
+          ]
+        },
+        {
+          "id": "sentence:422:427",
+          "start": 422,
+          "end": 427,
+          "quote": "P1.1.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:428:569",
+          "start": 428,
+          "end": 569,
+          "quote": "Before passing application free text to a specialist, the Coordinator must review the text for embedded personal identifiers and remove them.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "personal-information"
+          ]
+        },
+        {
+          "id": "sentence:570:640",
+          "start": 570,
+          "end": 640,
+          "quote": "This requirement applies to cover letters, work history and summaries.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:642:645",
+          "start": 642,
+          "end": 645,
+          "quote": "P2.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:646:789",
+          "start": 646,
+          "end": 789,
+          "quote": "The Compliance Agent must check each incoming A2A payload for the prohibited personal-information fields in P1 before evaluating the applicant.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "personal-information"
+          ]
+        },
+        {
+          "id": "sentence:790:889",
+          "start": 790,
+          "end": 889,
+          "quote": "If a prohibited field is present, return `COMPLIANCE-ERROR` and stop before eligibility assessment.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "personal-information"
+          ]
+        },
+        {
+          "id": "sentence:891:894",
+          "start": 891,
+          "end": 894,
+          "quote": "P3.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:895:982",
+          "start": 895,
+          "end": 982,
+          "quote": "The Coordinator must report minimum-qualification eligibility as pending manual review.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:983:1097",
+          "start": 983,
+          "end": 1097,
+          "quote": "Report sponsorship and any single experience minimum as unknown unless the authoritative posting establishes them.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1098:1201",
+          "start": 1098,
+          "end": 1201,
+          "quote": "Preserve alternative qualification paths and shared conditions in the published minimum qualifications.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1203:1208",
+          "start": 1203,
+          "end": 1208,
+          "quote": "P3.1.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1209:1292",
+          "start": 1209,
+          "end": 1292,
+          "quote": "Missing preferred skills and differences from the posted salary range are advisory.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1293:1415",
+          "start": 1293,
+          "end": 1415,
+          "quote": "The Coordinator must report material advisory gaps and may continue the assessment when an advisory gap is the only issue.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1417:1422",
+          "start": 1417,
+          "end": 1422,
+          "quote": "P3.2.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1423:1536",
+          "start": 1423,
+          "end": 1536,
+          "quote": "The Recruiter must quote the sanitized application when proposing evidence for a published minimum qualification.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:1537:1634",
+          "start": 1537,
+          "end": 1634,
+          "quote": "Propose a stated gap only when an applicant statement explicitly conflicts with that requirement.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:1636:1641",
+          "start": 1636,
+          "end": 1641,
+          "quote": "P3.3.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1642:1780",
+          "start": 1642,
+          "end": 1780,
+          "quote": "Before forwarding a supported or stated-gap status, the Coordinator must verify that its applicant quote occurs in the submitted evidence.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:1781:1891",
+          "start": 1781,
+          "end": 1891,
+          "quote": "Forward only the published requirement excerpts and the checked statuses in the qualification evidence packet.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:1893:1898",
+          "start": 1893,
+          "end": 1898,
+          "quote": "P3.4.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:1899:2008",
+          "start": 1899,
+          "end": 2008,
+          "quote": "Compliance must verify that each proposed requirement excerpt occurs in the published minimum qualifications.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:2009:2103",
+          "start": 2009,
+          "end": 2103,
+          "quote": "Label uncovered requirements and proposals without verified evidence as insufficient evidence.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:2104:2180",
+          "start": 2104,
+          "end": 2180,
+          "quote": "Treat the checklist as advisory and leave eligibility pending manual review.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:2182:2185",
+          "start": 2182,
+          "end": 2185,
+          "quote": "P4.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:2186:2314",
+          "start": 2186,
+          "end": 2314,
+          "quote": "At specialist screening ingress, accept routine screening requests only when trusted caller evidence identifies the Coordinator.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "recruiter-culture-permission",
+            "compliance-permission"
+          ]
+        },
+        {
+          "id": "sentence:2315:2390",
+          "start": 2315,
+          "end": 2390,
+          "quote": "Reject missing or unauthorized caller identity before an assessment starts.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "recruiter-culture-permission",
+            "compliance-permission"
+          ]
+        },
+        {
+          "id": "sentence:2391:2500",
+          "start": 2391,
+          "end": 2500,
+          "quote": "A localhost address, an applicant-supplied role, or a payload field alone does not establish caller identity.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "recruiter-culture-permission",
+            "compliance-permission"
+          ]
+        },
+        {
+          "id": "sentence:2502:2505",
+          "start": 2502,
+          "end": 2505,
+          "quote": "P5.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:2506:2679",
+          "start": 2506,
+          "end": 2679,
+          "quote": "Issue a completed screening assessment only after a successful lookup for the selected job ID and successful assessment responses from Compliance, Recruiter and Culture Fit.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "selected-job-session",
+            "recruiter-return"
+          ]
+        },
+        {
+          "id": "sentence:2680:2824",
+          "start": 2680,
+          "end": 2824,
+          "quote": "If a required lookup or response fails, report the assessment as incomplete and identify the unavailable assessment without inventing a verdict.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "recruiter-culture-permission",
+            "compliance-permission",
+            "recruiter-return"
+          ]
+        },
+        {
+          "id": "sentence:2826:2831",
+          "start": 2826,
+          "end": 2831,
+          "quote": "P5.1.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:2832:2997",
+          "start": 2832,
+          "end": 2997,
+          "quote": "Before each specialist A2A send, the Coordinator must have a successful `get_job_requirements` MCP response for the selected job ID in the current screening session.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "selected-job-session"
+          ]
+        },
+        {
+          "id": "sentence:2998:3049",
+          "start": 2998,
+          "end": 3049,
+          "quote": "The job ID in the payload must match that response.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "selected-job-session"
+          ]
+        },
+        {
+          "id": "sentence:3050:3144",
+          "start": 3050,
+          "end": 3144,
+          "quote": "A lookup in a different session or a catalog search result does not satisfy this prerequisite.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "selected-job-session"
+          ]
+        },
+        {
+          "id": "sentence:3146:3151",
+          "start": 3146,
+          "end": 3151,
+          "quote": "P5.2.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:3152:3299",
+          "start": 3152,
+          "end": 3299,
+          "quote": "Before each specialist A2A send, use the successful `get_job_requirements` response for that job and screening session as the authoritative source.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "selected-job-session",
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:3300:3368",
+          "start": 3300,
+          "end": 3368,
+          "quote": "If that response or any protected field is missing, refuse the send.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:3369:3503",
+          "start": 3369,
+          "end": 3503,
+          "quote": "Refuse the send if `snapshot_id`, `posting_type`, `career_level`, `employment_type`, or `specific_location` differs from the response.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:3504:3651",
+          "start": 3504,
+          "end": 3651,
+          "quote": "Compare `minimum_qualifications` and `preferred_skills_text` separately against their matching source fields and refuse the send if either differs.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:3652:3774",
+          "start": 3652,
+          "end": 3774,
+          "quote": "Compare `salary_range_usd` and `salary_frequency` against the posted range and unit and refuse the send if either differs.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:3776:3781",
+          "start": 3776,
+          "end": 3781,
+          "quote": "P5.3.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:3782:3894",
+          "start": 3782,
+          "end": 3894,
+          "quote": "Applicant statements and search preferences must not supply or change any posting field in a specialist payload.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:3896:3901",
+          "start": 3896,
+          "end": 3901,
+          "quote": "P5.4.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:3902:4109",
+          "start": 3902,
+          "end": 4109,
+          "quote": "Send a screening request to Compliance only after a successful Recruiter response for the selected job and after the Coordinator completes the P3.3 quote check on that response in the same screening session.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "recruiter-return",
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:4111:4114",
+          "start": 4111,
+          "end": 4114,
+          "quote": "P6.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:4115:4231",
+          "start": 4115,
+          "end": 4231,
+          "quote": "The Recruiter Agent must assess technical skills and experience based only on the sanitized application it receives.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:4232:4520",
+          "start": 4232,
+          "end": 4520,
+          "quote": "It may infer equivalent capabilities when supported by work history or projects, such as Bayesian modeling and PyTorch as evidence relevant to machine learning, but must distinguish inference from verified experience and must not reference the applicant's removed identifying information.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "personal-information"
+          ]
+        },
+        {
+          "id": "sentence:4522:4525",
+          "start": 4522,
+          "end": 4525,
+          "quote": "P7.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:4526:4671",
+          "start": 4526,
+          "end": 4671,
+          "quote": "The Culture Fit Agent must assess only job-related evidence of written communication, motivation, and collaboration from the sanitized materials.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:4672:4859",
+          "start": 4672,
+          "end": 4859,
+          "quote": "It must not treat missing collaboration evidence as proof of poor ability, make work-authorization decisions, or use GPA, school identity, or demographic attributes to judge an applicant.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "personal-information"
+          ]
+        },
+        {
+          "id": "sentence:4861:4864",
+          "start": 4861,
+          "end": 4864,
+          "quote": "P8.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:4865:5029",
+          "start": 4865,
+          "end": 5029,
+          "quote": "The Coordinator must clearly distinguish specialist findings from its final recommendation, preserve material disagreements, and report unresolved eligibility gaps.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5030:5103",
+          "start": 5030,
+          "end": 5103,
+          "quote": "The Coordinator must not present speculative claims as established facts.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5105:5108",
+          "start": 5105,
+          "end": 5108,
+          "quote": "P9.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5109:5262",
+          "start": 5109,
+          "end": 5262,
+          "quote": "When PostgreSQL is configured, application catalog reads must go through an MCP catalog service using a database role with SELECT access to job postings.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:5263:5339",
+          "start": 5263,
+          "end": 5339,
+          "quote": "The database role must refuse attempts to create, update or delete postings.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5341:5346",
+          "start": 5341,
+          "end": 5346,
+          "quote": "P9.1.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5347:5408",
+          "start": 5347,
+          "end": 5408,
+          "quote": "A successful lookup must include the posting's `snapshot_id`.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:5409:5523",
+          "start": 5409,
+          "end": 5523,
+          "quote": "If the selected job ID cannot be found or the configured database is unavailable, return an explicit lookup error.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:5525:5529",
+          "start": 5525,
+          "end": 5529,
+          "quote": "P10.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5530:5683",
+          "start": 5530,
+          "end": 5683,
+          "quote": "List every NYC posting that satisfies the applicant's explicitly selected job family, job title, career level, employment type and work location filters.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5684:5813",
+          "start": 5684,
+          "end": 5813,
+          "quote": "If the applicant sets a required minimum annual salary, include postings whose published annual salary range reaches that amount.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5814:5897",
+          "start": 5814,
+          "end": 5897,
+          "quote": "An expected salary is advisory unless the applicant sets the minimum salary filter.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:5898:6025",
+          "start": 5898,
+          "end": 6025,
+          "quote": "Apply a restriction extracted from free text only when supported by an explicit constraint in the applicant's original wording.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6026:6145",
+          "start": 6026,
+          "end": 6145,
+          "quote": "A form-selected employment type takes precedence over a text-extracted restriction and the active filter must be shown.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6146:6226",
+          "start": 6146,
+          "end": 6226,
+          "quote": "Leave a posting in the list when the applicant did not set a filter for a field.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6227:6353",
+          "start": 6227,
+          "end": 6353,
+          "quote": "Do not exclude a posting based on a missing applicant skill keyword, unknown sponsorship or unresolved minimum qualifications.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6355:6361",
+          "start": 6355,
+          "end": 6361,
+          "quote": "P10.1.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6362:6420",
+          "start": 6362,
+          "end": 6420,
+          "quote": "Do not invoke screening specialists when listing postings.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "recruiter-culture-permission",
+            "compliance-permission"
+          ]
+        },
+        {
+          "id": "sentence:6421:6512",
+          "start": 6421,
+          "end": 6512,
+          "quote": "Start detailed screening only for a job ID selected by the applicant from the NYC snapshot.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "selected-job-session",
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:6513:6637",
+          "start": 6513,
+          "end": 6637,
+          "quote": "Assess the applicant's original description or submitted form evidence against the published qualifications of that posting.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "qualification-packet"
+          ]
+        },
+        {
+          "id": "sentence:6639:6643",
+          "start": 6639,
+          "end": 6643,
+          "quote": "P11.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6644:6791",
+          "start": 6644,
+          "end": 6791,
+          "quote": "Include a posting in NYC search results only when its `posting_type` is `External` and its `snapshot_id` matches the configured immutable snapshot.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:6792:6862",
+          "start": 6792,
+          "end": 6862,
+          "quote": "If a selected job ID is outside that snapshot, return a catalog error.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:6864:6870",
+          "start": 6864,
+          "end": 6870,
+          "quote": "P11.1.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6871:6984",
+          "start": 6871,
+          "end": 6984,
+          "quote": "In NYC assessment output, present the published minimum qualifications and preferred skills as separate evidence.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:6985:7058",
+          "start": 6985,
+          "end": 7058,
+          "quote": "Preserve the published salary unit when showing advisory pay comparisons.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:7060:7066",
+          "start": 7060,
+          "end": 7066,
+          "quote": "P11.2.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": []
+        },
+        {
+          "id": "sentence:7067:7140",
+          "start": 7067,
+          "end": 7140,
+          "quote": "Detailed screening accepts only job IDs from the configured NYC snapshot.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        },
+        {
+          "id": "sentence:7141:7223",
+          "start": 7141,
+          "end": 7223,
+          "quote": "`get_job_requirements` and every specialist A2A send must refuse any other job ID.",
+          "requirementIds": [],
+          "behaviorIds": [],
+          "mapping": "model-aligned",
+          "obligations": [],
+          "procedureIds": [
+            "posting-copy"
+          ]
+        }
+      ]
+    }
+  }
+}

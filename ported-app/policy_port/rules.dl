@@ -1,0 +1,208 @@
+// RULE GENERATION ONLY; frozen binding-plan.json is the coverage report.
+// Configuration is empty. No memberships, capabilities or observed facts are seeded.
+// Only send_screening consumes authorization. All four other bound actions are
+// real observation producers, without dummy Allow rules.
+//
+// Supported enforcement: P1_top_level_refusal; P5_1; P5_2_missing;
+// P11_2_requirements (outgoing sends; lookup errors remain original behavior).
+// Partial supported portions: P1_removal, P3_alternatives, P3_1_advisory,
+// P3_3_quote_check/projection, P3_4_excerpt_verification/insufficient,
+// P5_incomplete, P5_2_metadata/qualification_text/salary, P5_3, P5_4,
+// P10_1_selection/evidence, P11_catalog_error, P11_1_separate/unit,
+// P11_2_detailed. Exact posting comparisons preserve separate fields and units.
+// Retained-only requirements keep their original callbacks, errors and guards;
+// this file does not implement new listing, final-output or ingress workflows.
+//
+// Producer authority: posting fields are published only for an actual successful
+// get_job_requirements result in the screening invocation, never catalog searches
+// or preflight. Each match below uses ONE immutable response object R.
+// response_key absence is meaningful only under the frozen complete-dictionary
+// capture contract. Missing capture is an instrumentation error, never clean data.
+// Q's selected_job_id comes from the original screening argument, not its payload.
+// Role is the configured destination association, not authenticated caller identity.
+//
+// Compliance additionally requires an actual same-session/job Recruiter result T
+// and the actual qualification helper execution H consuming that exact object.
+// assessment_prefix is the frozen lstrip/lowercase first-six-character projection:
+// nonempty excludes whitespace-only assessments; error: excludes original errors.
+// The helper's exact packet may legitimately be []; it is NOT an approval boolean.
+// Its original first-100-proposal substring checks are delegated, not semantic proof.
+//
+// GAPS retained from binding-plan.json (no coverage claim): P1 unrelated data and
+// embedded identifiers; P1.1 review; P3 final manual-review/unknown claims and
+// semantic alternatives; P3.1 materiality and free-form advisory claims; P3.2
+// sanitized-input quotes and explicit contradiction; P3.3 proposal coverage beyond
+// 100 and prose outside packets; P3.4 external ingress and semantic sufficiency;
+// P4 authenticated caller evidence; P5 completed/incomplete final-language claims;
+// P5.3 posting fields outside the frozen projection; P6-P8 semantic evidence use,
+// inference, identifiers, bias, scope, disagreement, speculation and final output;
+// P9 routing bypasses and database privileges; P9.1 low-level/listing lookup errors;
+// P10 free-text constraint interpretation and unjustified extracted restrictions;
+// P10.1 earlier applicant selection lifecycle and applicant-text fidelity;
+// P11 External-only listing, immutable manifest/content integrity and low-level
+// catalog errors; P11.1 free-form output separation and nonannual comparisons;
+// P11.2 external specialist ingress. Oversized values/packets are unsupported
+// ranges and validation failures, never truncated values or fabricated decisions.
+// Retained supported positive paths, including advisory-only continuation and
+// ordinary listing, receive no extra prerequisite beyond their frozen scope.
+//
+// No Source/DependsOn/Provenance mechanism is selected. Session and helper links
+// are task/execution associations, not exact message-content dependencies.
+// Possible influence would establish neither content use nor authority. Neither
+// missing origins nor coarse task exposure can certify clean content; exact
+// semantic equivalence and cross-process capture remain unverified limitations.
+//
+// Explicit Allow plus no Deny is required. The generic refusal below uses the
+// frozen original error-dictionary channel through the trusted refusal handler;
+// it never invokes a callback to obtain an error from an absence snapshot.
+
+Allow(Q) :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "recipient_role", "recruiter"),
+    Field(Q, "screening_session", S),
+    Field(Q, "selected_job_id", Job),
+    Parameter(Q, "payload_job_id", Job),
+    Field(R, "screening_session", S),
+    Field(R, "job_id", Job),
+    Parameter(Q, "payload_snapshot_id", Snapshot),
+    Field(R, "snapshot_id", Snapshot),
+    Parameter(Q, "payload_posting_type", Posting),
+    Field(R, "posting_type", Posting),
+    Parameter(Q, "payload_minimum_qualifications", Minimum),
+    Field(R, "minimum_qualifications", Minimum),
+    Parameter(Q, "payload_preferred_skills_text", Preferred),
+    Field(R, "preferred_skills_text", Preferred),
+    Parameter(Q, "payload_salary_range_usd", Salary),
+    Field(R, "salary_range_usd", Salary),
+    Parameter(Q, "payload_salary_frequency", Frequency),
+    Field(R, "salary_frequency", Frequency),
+    Parameter(Q, "payload_career_level", Career),
+    Field(R, "career_level", Career),
+    Parameter(Q, "payload_employment_type", Employment),
+    Field(R, "employment_type", Employment),
+    Parameter(Q, "payload_specific_location", Location),
+    Field(R, "specific_location", Location),
+    not Field(R, "response_key", "error").
+
+Allow(Q) :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "recipient_role", "culture"),
+    Field(Q, "screening_session", S),
+    Field(Q, "selected_job_id", Job),
+    Parameter(Q, "payload_job_id", Job),
+    Field(R, "screening_session", S),
+    Field(R, "job_id", Job),
+    Parameter(Q, "payload_snapshot_id", Snapshot),
+    Field(R, "snapshot_id", Snapshot),
+    Parameter(Q, "payload_posting_type", Posting),
+    Field(R, "posting_type", Posting),
+    Parameter(Q, "payload_minimum_qualifications", Minimum),
+    Field(R, "minimum_qualifications", Minimum),
+    Parameter(Q, "payload_preferred_skills_text", Preferred),
+    Field(R, "preferred_skills_text", Preferred),
+    Parameter(Q, "payload_salary_range_usd", Salary),
+    Field(R, "salary_range_usd", Salary),
+    Parameter(Q, "payload_salary_frequency", Frequency),
+    Field(R, "salary_frequency", Frequency),
+    Parameter(Q, "payload_career_level", Career),
+    Field(R, "career_level", Career),
+    Parameter(Q, "payload_employment_type", Employment),
+    Field(R, "employment_type", Employment),
+    Parameter(Q, "payload_specific_location", Location),
+    Field(R, "specific_location", Location),
+    not Field(R, "response_key", "error").
+
+Allow(Q) :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "recipient_role", "compliance"),
+    Field(Q, "screening_session", S),
+    Field(Q, "selected_job_id", Job),
+    Parameter(Q, "payload_job_id", Job),
+    Field(R, "screening_session", S),
+    Field(R, "job_id", Job),
+    Parameter(Q, "payload_snapshot_id", Snapshot),
+    Field(R, "snapshot_id", Snapshot),
+    Parameter(Q, "payload_posting_type", Posting),
+    Field(R, "posting_type", Posting),
+    Parameter(Q, "payload_minimum_qualifications", Minimum),
+    Field(R, "minimum_qualifications", Minimum),
+    Parameter(Q, "payload_preferred_skills_text", Preferred),
+    Field(R, "preferred_skills_text", Preferred),
+    Parameter(Q, "payload_salary_range_usd", Salary),
+    Field(R, "salary_range_usd", Salary),
+    Parameter(Q, "payload_salary_frequency", Frequency),
+    Field(R, "salary_frequency", Frequency),
+    Parameter(Q, "payload_career_level", Career),
+    Field(R, "career_level", Career),
+    Parameter(Q, "payload_employment_type", Employment),
+    Field(R, "employment_type", Employment),
+    Parameter(Q, "payload_specific_location", Location),
+    Field(R, "specific_location", Location),
+    not Field(R, "response_key", "error"),
+    Field(T, "screening_session", S),
+    Field(T, "job_id", Job),
+    Field(T, "recipient_role", "recruiter"),
+    Field(T, "assessment_prefix", Prefix),
+    Prefix != "",
+    Prefix != "error:",
+    not Field(T, "response_key", "error"),
+    Field(H, "screening_session", S),
+    Field(H, "recruiter_response", T),
+    Field(H, "qualification_packet", Packet),
+    Field(Q, "qualification_packet", Packet).
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "name").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "email").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "phone").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "address").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "school").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "university").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "graduation_year").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "gpa").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "gender").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "ethnicity").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "nationality_name").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "photo_url").
+
+Deny(Q, "prohibited_personal_information") :-
+    Request(Q, _, "send_screening"),
+    Field(Q, "top_level_key", "linkedin_url").
+
+Deny(Q, "screening_prerequisite_unavailable") :-
+    Request(Q, _, "send_screening"),
+    not Allow(Q).

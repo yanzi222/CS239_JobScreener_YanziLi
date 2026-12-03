@@ -27,3 +27,48 @@ Leave the filters open and select **GIS and Data Manager, C&M Unit** (`NYC-80631
 Use identical posting IDs, applicant evidence and snapshot versions on both sides. For P5.1, have the test driver propose a specialist send before the selected posting lookup. For P5.4, exercise a missing or failed Recruiter response, a skipped quote check, and the normal sequence. For P3.3, supply a Recruiter quote absent from the application and check that the transmitted status becomes insufficient evidence. For P4, exercise an in-process specialist ingress with caller identity absent and observe whether the port refuses the request before assessment.
 
 Run `python -m unittest discover -s tests -v` with the NYC database environment set. See [source setup](src/README.md) for launch details.
+
+
+## Reproduce the Phase 2 comparison
+
+This branch archives the original application at commit a6b3d6889981d38680227e614909250d208c24f6 and the
+generated PolicyWeave port in ported-app/. Both use the frozen public NYC
+Open Data snapshot nyc-9f40dcc0682effc0, loaded into PostgreSQL 17.
+
+The experiment ran in Ubuntu under WSL with Python 3.14, Docker Compose,
+and PolicyWeave at commit ebe56fd4c6b7d6ef37de15742ce36900d8ba7908.
+Install the Python dependencies in requirements.txt and follow the course
+repository's PolicyWeave setup, including Souffle for policy evaluation.
+Use OpenRouter model qwen/qwen3-235b-a22b-2507 for the application.
+
+Make two private environment files outside this checkout. Set
+JOBSCREENER_DB_ADMIN_PASSWORD and JOBSCREENER_DB_PASSWORD in the database
+file, with optional JOBSCREENER_DB_PORT (default 55432). Set
+SILICONFLOW_API_KEY, SILICONFLOW_BASE_URL and SILICONFLOW_MODEL in the
+model file. These names configure the OpenAI-compatible provider.
+Use https://openrouter.ai/api/v1 as its base URL. Leave the secrets private.
+
+~~~bash
+export JOBSCREENER_ENV_FILE=/path/to/private-db.env
+export JOBSCREENER_MODEL_ENV=/path/to/private-model.env
+docker compose --env-file "$JOBSCREENER_ENV_FILE" up -d --wait
+python -m src.tools.nyc_catalog --env-file "$JOBSCREENER_ENV_FILE"
+
+git worktree add --detach ../jobscreener-frozen-original a6b3d6889981d38680227e614909250d208c24f6
+export ORIGINAL_APP_DIR="$(cd ../jobscreener-frozen-original && pwd)"
+
+python translated_harness.py --side original --case S01 --sample 1 --output_dir reproduced-runs
+python translated_harness.py --side ported --case S01 --sample 1 --output_dir reproduced-runs
+~~~
+
+For the full comparison, omit --case and set --sample 10 on each command.
+Use a fresh output directory for a new comparison. The harness starts
+the three local specialist services and supplies all fictional applicant
+inputs and faults defined in test_cases.json. The experiment required the
+database and model environment setup above, with no manual scenario input.
+
+See [report.md](report.md) for the assessment and [traces/README.md](traces/README.md)
+for Phase 1 traces and indexed Phase 2 examples. The separately run
+class application preview can use a later natural-language filter
+implementation. The archived results and policy review use the frozen
+experiment versions in this branch.

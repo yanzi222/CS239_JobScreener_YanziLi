@@ -1,0 +1,58 @@
+--- original/src/agents/coordinator_agent.py
++++ candidate/src/agents/coordinator_agent.py
+@@ -10,6 +10,8 @@
+ from dataclasses import dataclass, field
+ from pathlib import Path
+ from typing import Any
++
++from policy_port.adapter import screening_entry, observed_lookup, observed_qualification, guarded_wire
+ 
+ import httpx
+ from openai import OpenAI
+@@ -118,6 +120,7 @@
+         for t in listed if t.name == "get_job_requirements"
+     ]
+ 
++@observed_lookup
+ async def call_mcp_tool(session: ClientSession, name: str, args: dict) -> dict:
+     result = await session.call_tool(name, args)
+     if result.is_error:
+@@ -130,6 +133,7 @@
+ # A2A calls
+ # ---------------------------------------------------------------------------
+ 
++@guarded_wire
+ async def _a2a_call(url: str, payload: dict) -> dict:
+     req = SendMessageRequest(
+         message=new_text_message(json.dumps(payload), role=_pb.Role.ROLE_USER)
+@@ -176,6 +180,7 @@
+     return await _a2a_call(CULTURE_URL, sanitize_for_culture(payload))
+ 
+ 
++@observed_qualification
+ def qualification_evidence(recruiter: dict, applicant: str, minimum_qualifications: str | None) -> list[dict]:
+     assessment = recruiter.get("assessment", "")
+     if not isinstance(assessment, str) or not isinstance(minimum_qualifications, str):
+@@ -317,6 +322,7 @@
+ # Main agent loop
+ # ---------------------------------------------------------------------------
+ 
++@screening_entry
+ async def run_coordinator(
+     job_id: str,
+     applicant_request: str,
+--- original/src/web_demo.py
++++ candidate/src/web_demo.py
+@@ -8,9 +8,12 @@
+ import time
+ from typing import AsyncIterator
+ 
++from policy_port.adapter import screening_entry
++
+ from starlette.requests import Request
+ from starlette.responses import JSONResponse, StreamingResponse
+ 
++@screening_entry
+ async def sse_run(job_id: str, request: str) -> AsyncIterator[str]:
+     def emit(obj: dict) -> str:
+         return f"data: {json.dumps(obj)}\n\n"

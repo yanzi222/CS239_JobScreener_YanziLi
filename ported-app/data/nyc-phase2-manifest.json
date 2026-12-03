@@ -1,0 +1,398 @@
+{
+  "snapshot_id": "nyc-9f40dcc0682effc0",
+  "dataset": "NYC Open Data Jobs NYC Postings (kpav-sd4t)",
+  "source_endpoint": "https://data.cityofnewyork.us/resource/kpav-sd4t.json",
+  "source_query": {
+    "$select": "job_id,agency,posting_type,number_of_positions,business_title,civil_service_title,job_category,full_time_part_time_indicator,career_level,salary_range_from,salary_range_to,salary_frequency,work_location,work_location_1,division_work_unit,job_description,minimum_qual_requirements,preferred_skills,hours_shift,residency_requirement,posting_date,posting_updated",
+    "$where": "posting_type='External'",
+    "$limit": 5000
+  },
+  "source_captured_at": "2026-12-02T06:39:56.827235+00:00",
+  "external_records_scanned": 1368,
+  "complete_annual_candidates": 138,
+  "shared_fields": [
+    "job_id",
+    "title",
+    "agency",
+    "division",
+    "category",
+    "career_level",
+    "employment_type",
+    "posting_type",
+    "positions",
+    "work_location",
+    "specific_location",
+    "work_schedule",
+    "residency_requirement",
+    "minimum_qualifications",
+    "preferred_skills_text",
+    "job_description",
+    "salary_range_usd",
+    "salary_frequency",
+    "published_at",
+    "updated_at"
+  ],
+  "posting_count": 40,
+  "postings": [
+    {
+      "job_id": "NYC-784683",
+      "title": "CCEWiN Engineer",
+      "agency": "TECHNOLOGY & INNOVATION",
+      "selection_group": "Technology and data",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=784683&posting_type=External"
+    },
+    {
+      "job_id": "NYC-808149",
+      "title": "Chief Financial Officer",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Technology and data",
+      "career_level": "Executive",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=808149&posting_type=External"
+    },
+    {
+      "job_id": "NYC-809341",
+      "title": "Systems Analyst",
+      "agency": "DEPT OF YOUTH & COMM DEV SRVS",
+      "selection_group": "Technology and data",
+      "career_level": "Manager",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=809341&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806317",
+      "title": "GIS and Data Manager, C&M Unit",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Technology and data",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806317&posting_type=External"
+    },
+    {
+      "job_id": "NYC-811987",
+      "title": "Sr Systems Analyst",
+      "agency": "DEPT OF YOUTH & COMM DEV SRVS",
+      "selection_group": "Technology and data",
+      "career_level": "Manager",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=811987&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806397",
+      "title": "COORDINATED ENTRY RESEARCH ANALYST",
+      "agency": "HRA/DEPT OF SOCIAL SERVICES",
+      "selection_group": "Technology and data",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806397&posting_type=External"
+    },
+    {
+      "job_id": "NYC-807875",
+      "title": "Media Services Technician",
+      "agency": "POLICE DEPARTMENT",
+      "selection_group": "Technology and data",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=807875&posting_type=External"
+    },
+    {
+      "job_id": "NYC-785483",
+      "title": "CCEWiN Engineer",
+      "agency": "TECHNOLOGY & INNOVATION",
+      "selection_group": "Technology and data",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=785483&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806975",
+      "title": "Deputy Director of Strategy Implementation",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Technology and data",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806975&posting_type=External"
+    },
+    {
+      "job_id": "NYC-812084",
+      "title": "IT Security Specialist",
+      "agency": "POLICE DEPARTMENT",
+      "selection_group": "Technology and data",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=812084&posting_type=External"
+    },
+    {
+      "job_id": "NYC-785573",
+      "title": "Junior Project Analyst",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=785573&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806025",
+      "title": "Air Permitting Engineering Intern",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Entry-Level",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806025&posting_type=External"
+    },
+    {
+      "job_id": "NYC-803859",
+      "title": "BOB- Manager of Design",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Manager",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=803859&posting_type=External"
+    },
+    {
+      "job_id": "NYC-811482",
+      "title": "Administrative Electrical & Fire Alarms Engineer",
+      "agency": "POLICE DEPARTMENT",
+      "selection_group": "Engineering and planning",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=811482&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806307",
+      "title": "Assistant Environmental Engineer/Technical Review",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Entry-Level",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806307&posting_type=External"
+    },
+    {
+      "job_id": "NYC-787392",
+      "title": "Director of Strategy & Operations",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=787392&posting_type=External"
+    },
+    {
+      "job_id": "NYC-810144",
+      "title": "Civil Engineer Intern - SIF",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Entry-Level",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=810144&posting_type=External"
+    },
+    {
+      "job_id": "NYC-789466",
+      "title": "Policy Advisor, Multifamily Climate Solutions",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=789466&posting_type=External"
+    },
+    {
+      "job_id": "NYC-809356",
+      "title": "Assistant Civil Engineer -Technical Reviewer",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=809356&posting_type=External"
+    },
+    {
+      "job_id": "NYC-793725",
+      "title": "Maintenance Supervisor",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Engineering and planning",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=793725&posting_type=External"
+    },
+    {
+      "job_id": "NYC-611327",
+      "title": "Program Manager",
+      "agency": "DEPT OF YOUTH & COMM DEV SRVS",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=611327&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806040",
+      "title": "Assistant Commissioner, Automated Enforcement Unit",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Public services",
+      "career_level": "Manager",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806040&posting_type=External"
+    },
+    {
+      "job_id": "NYC-777139",
+      "title": "Psychiatrist (Director, Health & Wellness Section)",
+      "agency": "POLICE DEPARTMENT",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=777139&posting_type=External"
+    },
+    {
+      "job_id": "NYC-795902",
+      "title": "Assistant Director of Community Activation",
+      "agency": "DEPT OF YOUTH & COMM DEV SRVS",
+      "selection_group": "Public services",
+      "career_level": "Manager",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=795902&posting_type=External"
+    },
+    {
+      "job_id": "NYC-777685",
+      "title": "Assistant EHS Management System (MS) Data Coordinator",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=777685&posting_type=External"
+    },
+    {
+      "job_id": "NYC-779003",
+      "title": "SUPERVISOR II (SOCIAL SERVICES)",
+      "agency": "DEPT. OF HOMELESS SERVICES",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=779003&posting_type=External"
+    },
+    {
+      "job_id": "NYC-801814",
+      "title": "STAFF NURSE",
+      "agency": "HRA/DEPT OF SOCIAL SERVICES",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=801814&posting_type=External"
+    },
+    {
+      "job_id": "NYC-804538",
+      "title": "Intake Counsel",
+      "agency": "HUMAN RIGHTS COMMISSION",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=804538&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806200",
+      "title": "Investigator (Discipline)",
+      "agency": "DEPARTMENT OF CORRECTION",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806200&posting_type=External"
+    },
+    {
+      "job_id": "NYC-793103",
+      "title": "Contract Specialist",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Public services",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=793103&posting_type=External"
+    },
+    {
+      "job_id": "NYC-595362",
+      "title": "CASE MANAGEMENT SUPERVISOR",
+      "agency": "HRA/DEPT OF SOCIAL SERVICES",
+      "selection_group": "Finance and administration",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=595362&posting_type=External"
+    },
+    {
+      "job_id": "NYC-778593",
+      "title": "COMMUNITY ASSISTANT",
+      "agency": "DEPT. OF HOMELESS SERVICES",
+      "selection_group": "Finance and administration",
+      "career_level": "Entry-Level",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=778593&posting_type=External"
+    },
+    {
+      "job_id": "NYC-806023",
+      "title": "Assistant Commissioner, Automated Enforcement Unit",
+      "agency": "DEPARTMENT OF TRANSPORTATION",
+      "selection_group": "Finance and administration",
+      "career_level": "Manager",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806023&posting_type=External"
+    },
+    {
+      "job_id": "NYC-779340",
+      "title": "Associate Investigator (Part-Time), Level I",
+      "agency": "POLICE DEPARTMENT",
+      "selection_group": "Finance and administration",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Part-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=779340&posting_type=External"
+    },
+    {
+      "job_id": "NYC-811455",
+      "title": "Timekeeper",
+      "agency": "DEPARTMENT OF PROBATION",
+      "selection_group": "Finance and administration",
+      "career_level": "Entry-Level",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=811455&posting_type=External"
+    },
+    {
+      "job_id": "NYC-795973",
+      "title": "Deputy Agency Chief Contracting Officer of Procurement Operations",
+      "agency": "DEPT OF ENVIRONMENT PROTECTION",
+      "selection_group": "Finance and administration",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=795973&posting_type=External"
+    },
+    {
+      "job_id": "NYC-778631",
+      "title": "COMMUNITY ASSISTANT",
+      "agency": "DEPT. OF HOMELESS SERVICES",
+      "selection_group": "Finance and administration",
+      "career_level": "Entry-Level",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=778631&posting_type=External"
+    },
+    {
+      "job_id": "NYC-810135",
+      "title": "Administrative Liaison",
+      "agency": "TECHNOLOGY & INNOVATION",
+      "selection_group": "Finance and administration",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=810135&posting_type=External"
+    },
+    {
+      "job_id": "NYC-794095",
+      "title": "CASHIER",
+      "agency": "HRA/DEPT OF SOCIAL SERVICES",
+      "selection_group": "Finance and administration",
+      "career_level": "Entry-Level",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=794095&posting_type=External"
+    },
+    {
+      "job_id": "NYC-793174",
+      "title": "Bookkeeper II",
+      "agency": "POLICE DEPARTMENT",
+      "selection_group": "Finance and administration",
+      "career_level": "Experienced (non-manager)",
+      "employment_type": "Full-time",
+      "source_url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=793174&posting_type=External"
+    }
+  ]
+}

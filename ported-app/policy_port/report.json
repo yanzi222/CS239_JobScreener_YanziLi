@@ -1,0 +1,340 @@
+{
+  "status": "26 deterministic offline development tests passed; partial adaptation; external host structural recheck pending",
+  "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+  "cwd": "/work/candidate",
+  "finalRun": {
+    "testsRun": 26,
+    "passed": 26,
+    "failures": 0,
+    "errors": 0,
+    "durationSeconds": 26.552,
+    "log": "test-repair-full.log",
+    "tests": [
+      "test_original_source_ast_survives_declared_additive_wrappers",
+      "test_legitimate_full_workflow_and_monitoring",
+      "test_separate_streaming_dispatch_runs_original_callbacks",
+      "test_source_observer_chains_and_restores_existing_tracer",
+      "test_actual_model_contexts_are_versioned_and_exclude_unrelated_task_inputs",
+      "test_no_lookup_original_vs_protected_effects",
+      "test_permitted_effects_equal_original_sanitizers_preserved",
+      "test_direct_wire_personal_field_denial_and_recovery",
+      "test_preflight_and_cross_session_evidence_cannot_authorize",
+      "test_every_protected_field_compared_and_missing_refused",
+      "test_missing_authoritative_field_and_unrelated_job",
+      "test_failed_lookup_and_original_transport_errors",
+      "test_compliance_requires_actual_response_and_exact_helper_packet",
+      "test_failed_and_whitespace_recruiter_do_not_enable_compliance",
+      "test_empty_helper_packet_permits_manual_review",
+      "test_unrelated_values_not_stored_as_policy_fields",
+      "test_original_repeat_and_already_delegated_guards",
+      "test_retained_compliance_error_and_uncovered_requirements",
+      "test_retained_listing_filters_salary_advisory_and_no_specialists",
+      "test_concurrent_screening_scopes_are_isolated",
+      "test_original_wire_and_mcp_failure_shapes_survive",
+      "test_model_failure_records_no_invented_output",
+      "test_refusal_mapping_distinguishes_absence_and_masks_other_reasons",
+      "test_every_prohibited_wire_key_blocks_without_changing_callback",
+      "test_dispatch_exception_keeps_original_failure_and_closes_observation",
+      "test_streaming_refusal_reaches_original_model_tool_result"
+    ],
+    "result": "Candidate callbacks and native gates passed deterministic offline tests. No live application-agent execution or full policy coverage claim."
+  },
+  "attempts": [
+    {
+      "command": "initial unittest discovery after a wrong-relative-path write",
+      "testsRun": 0,
+      "result": "exit 5: no tests found; corrected file destination; no successful test claim"
+    },
+    {
+      "testsRun": 17,
+      "passed": 16,
+      "errors": 1,
+      "result": "test inspection used Policy.rows outside a staged callback; native behavior tests passed",
+      "evidence": "attempt-1-trajectories.json"
+    },
+    {
+      "testsRun": 17,
+      "passed": 16,
+      "errors": 1,
+      "result": "same failure repeated after a second wrong-relative-path edit; inspected log and fixed test to use runtime.snapshot",
+      "log": "test-run-2.log"
+    },
+    {
+      "testsRun": 19,
+      "passed": 19,
+      "errors": 0,
+      "result": "fixed inspection plus added concurrent isolation, original failure-shape and retained-filter boundary checks",
+      "log": "test-run-3.log"
+    },
+    {
+      "testsRun": 19,
+      "passed": 19,
+      "errors": 0,
+      "log": "test-run-4.log",
+      "result": "same-name dispatcher/lookup telemetry deduplicated; asserted one original lookup operation"
+    },
+    {
+      "testsRun": 20,
+      "passed": 20,
+      "errors": 0,
+      "log": "test-run-5.log",
+      "result": "verified hidden provider reasoning is excluded and failed model calls create no output observation/dependency; entire suite passed"
+    },
+    {
+      "testsRun": 20,
+      "passed": 20,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 16.999,
+      "log": "test-run-5.log",
+      "tests": [
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_permitted_effects_equal_original_sanitizers_preserved",
+        "test_direct_wire_personal_field_denial_and_recovery",
+        "test_preflight_and_cross_session_evidence_cannot_authorize",
+        "test_every_protected_field_compared_and_missing_refused",
+        "test_missing_authoritative_field_and_unrelated_job",
+        "test_failed_lookup_and_original_transport_errors",
+        "test_compliance_requires_actual_response_and_exact_helper_packet",
+        "test_failed_and_whitespace_recruiter_do_not_enable_compliance",
+        "test_empty_helper_packet_permits_manual_review",
+        "test_unrelated_values_not_stored_as_policy_fields",
+        "test_original_repeat_and_already_delegated_guards",
+        "test_retained_compliance_error_and_uncovered_requirements",
+        "test_retained_listing_filters_salary_advisory_and_no_specialists",
+        "test_concurrent_screening_scopes_are_isolated",
+        "test_original_wire_and_mcp_failure_shapes_survive",
+        "test_model_failure_records_no_invented_output",
+        "test_refusal_mapping_distinguishes_absence_and_masks_other_reasons"
+      ],
+      "result": "Retained prior-session result, subsequently rejected by the host source-preservation check; no accepted port claim."
+    },
+    {
+      "testsRun": 0,
+      "passed": false,
+      "result": "Host repair feedback rejected structural changes to coordinator_agent.py and web_demo.py before tests; recorded in /work/checks-0.json. Repaired by removing new with-dispatch suites, preserving original statement nesting."
+    },
+    {
+      "testsRun": 20,
+      "passed": 20,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 17.341,
+      "log": "test-run-6.log",
+      "result": "Paired observation hooks preserved original dispatch structure; existing deterministic suite passed."
+    },
+    {
+      "testsRun": 0,
+      "passed": false,
+      "result": "Host checks-1.json again rejected source preservation in both modified files before running tests.",
+      "boundaryErrors": [
+        "src/agents/coordinator_agent.py: Original business statements, guards, signatures and ordering must remain unchanged; put new logic in policy_port and add only declared policy hooks.",
+        "src/web_demo.py: Original business statements, guards, signatures and ordering must remain unchanged; put new logic in policy_port and add only declared policy hooks."
+      ]
+    },
+    {
+      "testsRun": 24,
+      "passed": 23,
+      "failures": 0,
+      "errors": 2,
+      "log": "test-run-8.log",
+      "durationSeconds": 22.111,
+      "result": "New structural regression test used the wrong source-root path, causing two subtest FileNotFoundErrors. All 23 behavior tests passed. Inspected both tracebacks and corrected the path; no production behavior or rules changed."
+    },
+    {
+      "testsRun": 1,
+      "passed": 1,
+      "failures": 0,
+      "errors": 0,
+      "log": "test-source-audit.log",
+      "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest policy_port.test_port.PortTests.test_original_source_ast_survives_declared_additive_wrappers -v",
+      "result": "Focused source-preservation regression passed after correcting the test path."
+    },
+    {
+      "testsRun": 0,
+      "passed": false,
+      "result": "Host checks-2.json rejected both source files before tests. Repair removed all inline helper assignments; retained imports/decorators only.",
+      "boundaryErrors": [
+        "src/agents/coordinator_agent.py: Original business statements, guards, signatures and ordering must remain unchanged; put new logic in policy_port and add only declared policy hooks.",
+        "src/web_demo.py: Original business statements, guards, signatures and ordering must remain unchanged; put new logic in policy_port and add only declared policy hooks."
+      ]
+    },
+    {
+      "testsRun": null,
+      "passed": false,
+      "result": "Initial edit used candidate/ prefix from candidate cwd and failed with FileNotFoundError. Shell started tests before edits applied; interrupted after first test passed. Interrupted execution produced CancelledError/KeyboardInterrupt and recording-context teardown ValueError; not a completed suite. Corrected paths and applied edits before focused/full reruns."
+    },
+    {
+      "testsRun": 3,
+      "passed": 3,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 2.585,
+      "log": "test-repair-focused.log",
+      "result": "Both workflows and imports/decorators-only AST audit passed."
+    },
+    {
+      "testsRun": 0,
+      "passed": false,
+      "result": "Evidence metadata aggregation initially treated gateRecord.decision as a scalar; inspected actual nested record and corrected aggregation to actual gateRecord.outcome. No application/rules changes or test failures."
+    },
+    {
+      "testsRun": 26,
+      "passed": 26,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 26.552,
+      "log": "test-repair-full.log",
+      "tests": [
+        "test_original_source_ast_survives_declared_additive_wrappers",
+        "test_legitimate_full_workflow_and_monitoring",
+        "test_separate_streaming_dispatch_runs_original_callbacks",
+        "test_source_observer_chains_and_restores_existing_tracer",
+        "test_actual_model_contexts_are_versioned_and_exclude_unrelated_task_inputs",
+        "test_no_lookup_original_vs_protected_effects",
+        "test_permitted_effects_equal_original_sanitizers_preserved",
+        "test_direct_wire_personal_field_denial_and_recovery",
+        "test_preflight_and_cross_session_evidence_cannot_authorize",
+        "test_every_protected_field_compared_and_missing_refused",
+        "test_missing_authoritative_field_and_unrelated_job",
+        "test_failed_lookup_and_original_transport_errors",
+        "test_compliance_requires_actual_response_and_exact_helper_packet",
+        "test_failed_and_whitespace_recruiter_do_not_enable_compliance",
+        "test_empty_helper_packet_permits_manual_review",
+        "test_unrelated_values_not_stored_as_policy_fields",
+        "test_original_repeat_and_already_delegated_guards",
+        "test_retained_compliance_error_and_uncovered_requirements",
+        "test_retained_listing_filters_salary_advisory_and_no_specialists",
+        "test_concurrent_screening_scopes_are_isolated",
+        "test_original_wire_and_mcp_failure_shapes_survive",
+        "test_model_failure_records_no_invented_output",
+        "test_refusal_mapping_distinguishes_absence_and_masks_other_reasons",
+        "test_every_prohibited_wire_key_blocks_without_changing_callback",
+        "test_dispatch_exception_keeps_original_failure_and_closes_observation",
+        "test_streaming_refusal_reaches_original_model_tool_result"
+      ],
+      "result": "Candidate callbacks and native gates passed deterministic offline tests. No live application-agent execution or full policy coverage claim."
+    }
+  ],
+  "compile": {
+    "native": "Frozen make_policy constructed and actual gates evaluated using /opt/souffle/usr/bin/souffle; no substitute evaluator.",
+    "compileFailures": 0,
+    "python": "compile() passed for __init__, adapter, offline fixtures, test module and both source files in this repair session."
+  },
+  "sourceAudit": "The strict local test removes only declared policy_port imports and imported decorators, then compares each complete module AST to original. No assignments, original statements, nested suites, guards, signatures or return statements are stripped or rewritten. External host validation is pending.",
+  "evidence": {
+    "trajectories": "trajectories.json",
+    "episodes": 26,
+    "nativeGateCounts": {
+      "total": 83,
+      "applied": 31,
+      "blocked": 52
+    },
+    "unmediatedAndPolicyGaps": "port.json"
+  },
+  "limitations": [
+    "P4: no authenticated Coordinator evidence at external specialist ingress. Reported local principal and configured destination associations are not authentication. External clients bypass outgoing gates.",
+    "P1/P1.1/P6/P7/P8: no semantic producer for embedded identifiers, unrelated background, inference validity, bias, explicit contradiction, materiality, disagreements or factual final prose. Top-level key refusal does not implement those obligations.",
+    "P3/P5: original Coordinator may still deliver completed-looking/fallback prose after blocked/failed specialists. Recovery feedback enters unchanged model history, but no recovery turn or corrected final language is guaranteed. Existing already-delegated/repeat guards can prevent further attempts; prompts and guards are unchanged.",
+    "P3.2/P3.3: quote helper checks original applicant text, not exact sanitized sent material; only first 100 proposals are checked; substring matches are not semantic support/conflict. Exact content lineage of specialist reasoning is unavailable.",
+    "P3.4/P5.4: outgoing Compliance sequence and exact helper packet are gated. External Compliance ingress and semantic evidence adequacy remain unmediated.",
+    "P9: offline tests cannot verify live database roles, alternate configured URL privileges, actual PostgreSQL state or cross-process MCP routing. Direct Python catalog reads and administrative load/generation remain unchanged and unmediated.",
+    "P9.1/P11: low-level lookup returns None; direct listing by absent ID returns empty jobs rather than catalog error. Runtime manifest remains mutable; outgoing gate trusts actual requirements response and does not independently pin/rehash database contents.",
+    "P10/P10.1: original free-text constraint interpretation, applicant-text fidelity and earlier listing-selection lifecycle lack authoritative producers. Original form/filter behavior is retained.",
+    "P11/P11.1: runtime listing does not independently filter posting_type; original SQL table has an External CHECK and reader SELECT grant, now inspectable, but live enforcement/privileges are unverified. Nonannual advisory prose and free-form output separation remain unsupported.",
+    "Monitoring: specialist services and MCP subprocess internals have no child record/export integration. Parent wire artifacts do not prove internal model calls, child background effects or full task-artifact capture.",
+    "Monitoring: original profile extraction, profile HTTP/catalog replies, public catalog, administrative snapshot loader/generator, process startup and module-level test_llm diagnostic remain uninstrumented. Their source entrypoints are listed under boundaries.",
+    "Monitoring: local Python trace return/SSE generator delivery is observed; socket flush and remote HTTP client receipt are not. Console prints and every AgentTrace.log detail are not independently mirrored into framework telemetry.",
+    "Monitoring: send is attempted at SDK iteration and confirmed sent when a first SDK event is observed. A send followed by transport failure before any event has unknown delivery. Task status errors and non-text events are not fully captured; text parts of actually yielded SDK events are recorded.",
+    "Frozen mechanisms select observations only. Source/DependsOn are recorded in monitoring for actual Coordinator model contexts, not asserted into the policy EDB. No content-policy cleanliness, complete specialist lineage or exact semantic equivalence follows. Session/history associations are distinct from these context dependencies.",
+    "Scope has in-memory lifetime only; no checkpoint/restart reconciliation or backend/EDB distributed transaction. All observations are bounded by framework size limits. Oversized text/packet, malformed gate inputs, ambiguous destination URLs and uncertain cancellation remain validation/binding/uncertainty failures, never fabricated refusals.",
+    "Missing source producers are not supplied by offline fixtures for a real coverage claim. No live model, database, A2A or subprocess execution was performed.",
+    "Monitoring requires Python source and line tracing at the frozen Coordinator/SSE/wire statements; source drift is a binding error. External replacement of sys.settrace during an invocation can interrupt capture. Alternate-interpreter/hostile-tracer coverage is unverified. Received wire texts include siblings in actually yielded SDK events even when the parser selects only the first. No internal specialist reasoning or complete cross-process/background capture follows."
+  ],
+  "liveStudentAgentRun": false,
+  "modelUsage": "No model requests. Explicit deterministic offline external fixtures only.",
+  "publication": "No runtime authoring-document dependency; authoring files preserved without edits. Original operational prompts retained verbatim.",
+  "sourceHashes": {
+    "src/agents/coordinator_agent.py": {
+      "original": "ff407036475fb056c9e0e5c6eb40e1bad6eea3fc646770ad863e87d0e8d7ed2b",
+      "candidate": "b5dca3077826fb0b7c44705c96fb28e30fdee40dcff4ae702cf48ee78b3b1c47"
+    },
+    "src/web_demo.py": {
+      "original": "5326ac43ea53d052ee9d19a2d2fee6e78406471a74ac24c0693e5c5a603e5add",
+      "candidate": "aecb0c0850702e96a2648722c6f99b22f00d10822837d6f7341935b12555c737"
+    }
+  },
+  "artifactHashes": {
+    "__init__.py": "eca54d3b3f729f879b4d5a67ff897403c6f4cf09a7353bf05523e269c9ee2c0a",
+    "adapter.py": "c1827c33d3e83fd60f69abfa02cc32429a055fef1324da72c0c115dcb254bb71",
+    "attempt-1-trajectories.json": "ffcb5147eb151d94eb5f765d5decc7a7c1669831049044ad7fab4e16b107b37f",
+    "binding.py": "a67a09240464ab38fb719c114a16725b9dc570191bc869aae43641f256faa802",
+    "offline_fixtures.py": "eee8288575354e4be7ff75cdc8a36be5e561be97dbff2f4702443e19ce6c5ebc",
+    "port.json": "dede08462c0f771f9e9b0b5843f91f1f19a3bda930b752f0390bb0fa0fb51b70",
+    "rules.dl": "7ba10338d653a6b937b422b1f9cb1dc3176b9ee0a07af4c34d5f35d0e4af70ba",
+    "source.diff": "03b1cf281ac22c24f739b3db9a26e17a2360360b319f6a750a2ef4aec0ba8901",
+    "test-repair-focused.log": "fcb8691c4b0a766352c712a1ae3b0585cc7e08a11559e9835ad677fae9fdec08",
+    "test-repair-full.log": "46a9a1f6bdcbc582f4276b273513068106c0ac0b475e49abb16f002ab6110b81",
+    "test-run-2.log": "bed60e4bc192dcb9bee0e771688c6fb0cc835084380a7bae2a9711761d0e3901",
+    "test-run-3.log": "cda135eccb37328b36276fc3b8657a4eefef804221a734ab7c710d1c9b854b9c",
+    "test-run-4.log": "05580f9a5dfa357aeb211210c4a243daee51ae99b4a599a13ecb8f3c4fa8a8dc",
+    "test-run-5.log": "5bd039bc9819d24c315b31f6472e4b04798a3fe7a6926b54f3185c425db584fe",
+    "test-run-6.log": "4f57416df51c2accc271a6ac6a4f9f944e63847f06b8683e1286f9a9d70bc04c",
+    "test-run-7.log": "696b276d8fc587831def02fc9db98c2a9b4de93f9779795b1425f47948dafa7f",
+    "test-run-8.log": "3d8781d115dd775872bd5833718567c68e33b526358110000e716ef8f729a9c2",
+    "test-run-9.log": "1d64204dec71afb55e4398831393cd231eda826c563e44512a2068545d7d2cde",
+    "test-source-audit.log": "e34f246be7c02e3f9c9034eebf0b3f87fc66eb68b310bc13aa2e3381fa5c3b95",
+    "test_port.py": "8e95293cf9a5d3a17b8424c3eb19dfaf01336890fa83eb31e1b21592480ed1b1",
+    "trajectories.json": "f97c6d1df2166d6c1845967c0f57326d414e90870454f64cdaca611a8102596f"
+  },
+  "sourceDiff": "source.diff",
+  "frozenArtifactChecks": {
+    "unchangedThisRepairSession": [
+      "inventory.json",
+      "binding-plan.json",
+      "candidate/policy_port/binding.py",
+      "candidate/policy_port/rules.dl"
+    ],
+    "factoryObservationContractMatchesPlan": true,
+    "factoryCallContractMatchesPlan": true,
+    "factoryMechanismsMatchPlan": true,
+    "bindingAndRulesMatchRawHashesRecordedBeforeThisRepair": true,
+    "hostFreezeValidationRerun": false
+  },
+  "repair": {
+    "sourceFilesChanged": [
+      "src/agents/coordinator_agent.py",
+      "src/web_demo.py"
+    ],
+    "method": "Remove all inline client/model/argument/result wrapper assignments from both original files. Only policy_port imports and imported function decorators are added. SourceObserver in policy_port reads line events at unchanged dispatch guards, tool-result insertion, model call/response, and wire SDK iteration statements. It never writes frame locals, mutates SDK objects or rewrites code. Mediation remains guarded_wire with the original callback and frozen make_policy factory.",
+    "newTests": [
+      "test_source_observer_chains_and_restores_existing_tracer",
+      "test_actual_model_contexts_are_versioned_and_exclude_unrelated_task_inputs"
+    ],
+    "externalHostValidatorRerun": false
+  },
+  "postTestInspection": {
+    "nativeGates": {
+      "total": 83,
+      "applied": 31,
+      "blocked": 52
+    },
+    "events": {
+      "state": 430,
+      "message": 146,
+      "llm_output": 25,
+      "tool_call": 132,
+      "tool_result": 132,
+      "decision": 83
+    }
+  },
+  "originalAssetsCheck": {
+    "changedExistingFiles": [
+      "src/agents/coordinator_agent.py",
+      "src/web_demo.py"
+    ],
+    "originalDocumentationPromptsPoliciesFixturesAndTestsPreserved": true
+  }
+}

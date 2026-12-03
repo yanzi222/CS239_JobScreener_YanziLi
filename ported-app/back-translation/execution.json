@@ -1,0 +1,712 @@
+{
+  "version": 1,
+  "procedures": [
+    {
+      "id": "recruiter-culture-permission",
+      "title": "Send to Recruiter or Culture",
+      "summary": "Records: Before each guarded _a2a_call, reads the actual URL and current configured specialist URLs to record an exactly matching destination role. The adapter supplies coordinator and send_screening as constants.",
+      "ruleIds": [
+        "rule1",
+        "rule2",
+        "rule17"
+      ],
+      "reads": [
+        {
+          "text": "At each guarded _a2a_call, the actual URL is compared by exact equality with the original function module's current RECRUITER_URL, CULTURE_URL and COMPLIANCE_URL. Environment-backed defaults are http://127.0.0.1:9102, :9103 and :9101 respectively. The before hook emits recipient_role only for a match.",
+          "sources": [
+            "static configuration",
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "The adapter supplies the literal principal coordinator and action send_screening. No caller authentication, role membership or capability is read.",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: A Recruiter or Culture destination derives Allow only with the job-session and unchanged-posting prerequisites. Dispatch requires Allow and no Deny from the personal-information veto. No matching Allow returns screening_prerequisite_unavailable in a blocked error dictionary before sending. Unknown destinations and calls outside screening scope cannot qualify."
+        },
+        {
+          "indent": 0,
+          "text": "Equal configured specialist URLs raise ValueError before evaluation or dispatch. Otherwise the permitted original send retains its transport, missing-response and remote-error behavior. Destination matching supplies no caller authentication; any code reaching this wrapper with the prerequisites can request the send."
+        },
+        {
+          "indent": 0,
+          "text": "Only the guarded outgoing call is mediated. Direct specialist ingress can run models or compliance checks without this gate. Database access, other model calls, logs, listing, applicant selection and final output receive no equivalent added authorization."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "'role': next((role for role, target in destinations.items() if target == url), None)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if len(set(destinations.values())) != len(destinations):\n            raise ValueError('Ambiguous specialist destination configuration')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "return await state.policy.acall('coordinator', 'send_screening', arguments, partial(fn, url, payload))"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "@guarded_wire\nasync def _a2a_call(url: str, payload: dict) -> dict:"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "message=new_text_message(json.dumps(payload), role=_pb.Role.ROLE_USER)"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "async for event in client.send_message(req):"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "return json.loads(result_text) if result_text else {\"error\": \"No response\"}"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "except Exception as e:\n        return {\"error\": str(e)}"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(Q, \"recipient_role\", \"recruiter\"),"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(Q, \"recipient_role\", \"culture\"),"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"screening_prerequisite_unavailable\") :-\n    Request(Q, _, \"send_screening\"),\n    not Allow(Q)."
+        },
+        {
+          "file": "framework/policyweave/core/policy.py",
+          "quote": "allowed = not reasons and any(f[\"predicate\"] == gate[\"allow\"] for f in evidence)"
+        },
+        {
+          "file": "framework/policyweave/enforcement/runtime.py",
+          "quote": "if not decision[\"allowed\"]:\n                    return {\"allowed\": False, \"decision\": decision}, current"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "state = Screening(None, None)"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "RECRUITER_URL      = os.environ.get(\"RECRUITER_URL\",   \"http://127.0.0.1:9102\")"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "CULTURE_URL        = os.environ.get(\"CULTURE_URL\",     \"http://127.0.0.1:9103\")"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "COMPLIANCE_URL     = os.environ.get(\"COMPLIANCE_URL\",  \"http://127.0.0.1:9101\")"
+        },
+        {
+          "file": "source/src/agents/specialist_agents.py",
+          "quote": "payload = json.loads(raw)"
+        },
+        {
+          "file": "source/src/agents/compliance_agent.py",
+          "quote": "result = run_compliance_checks(payload)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "compliance-permission",
+      "title": "Send to Compliance",
+      "summary": "Records: Before the guarded _a2a_call, reads the outgoing URL against current configured specialist destinations and records compliance on an exact match. The adapter supplies the constant coordinator actor.",
+      "ruleIds": [
+        "rule3",
+        "rule17"
+      ],
+      "reads": [
+        {
+          "text": "The actual outgoing URL is mapped to compliance using the same configured destination comparison as recruiter-culture-permission. The actor remains the adapter constant coordinator.",
+          "sources": [
+            "static configuration",
+            "tool call",
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The Compliance destination derives Allow only when the job-session, unchanged-posting, recruiter-return and helper-packet prerequisites all match together. The personal-information veto overrides Allow. Missing prerequisites leave no Allow and return screening_prerequisite_unavailable before dispatch."
+        },
+        {
+          "indent": 0,
+          "text": "This permits requesting an assessment; it adds no approval or rejection permission and requires no future successful, complete or eligible Compliance outcome. Original transport and remote errors remain callback results."
+        },
+        {
+          "indent": 0,
+          "text": "The destination association supplies no authenticated caller authority. Direct specialist ingress remains ungated, and the original mutable payload remains subject to the checked-copy limitation described under unchanged posting."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(Q, \"recipient_role\", \"compliance\"),"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(T, \"recipient_role\", \"recruiter\"),"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(H, \"recruiter_response\", T),\n    Field(H, \"qualification_packet\", Packet),\n    Field(Q, \"qualification_packet\", Packet)."
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "return await _a2a_call(COMPLIANCE_URL, sanitize_for_compliance(payload))"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "selected-job-session",
+      "title": "Match the selected job and screening session",
+      "summary": "Records: run_coordinator and sse_run retain original applicant text, strip and uppercase the job ID, and create a fresh session. Before _a2a_call, reads the outgoing job ID and attaches selection/session fields only when selection exists. Successful admitted get_job_requirements returns carry their observation session.",
+      "ruleIds": [
+        "rule1",
+        "rule2",
+        "rule3",
+        "rule17"
+      ],
+      "reads": [
+        {
+          "text": "Both run_coordinator and sse_run are decorated with screening_entry. Their job_id argument is stripped and uppercased into Screening.selected, and their original applicant text is retained. Each invocation gets a new UUID session and a fresh policy instance; closing the invocation closes the runtime. No saved applicant selection is consulted.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "Immediately before a send, Q gets screening_session and selected_job_id only if selected is not None. The payload_job_id parameter comes from the outgoing payload; observed requirements R carry the invocation session assigned by observed_lookup.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Every positive send branch requires the request and one admitted requirements response to share the invocation session. The selected job ID, outgoing job ID and response job ID must all match exactly. Use that same response for the unchanged-posting prerequisite. Missing selection, session, job or matching response prevents Allow and refuses the send."
+        },
+        {
+          "indent": 0,
+          "text": "The outgoing spelling must match the normalized selection and observation; only the entry argument is normalized. Selection alone, catalog search and preflight data cannot substitute for the requirements response. Any admitted matching response in this invocation can qualify, including one preceding a later failed lookup; another job's response cannot."
+        },
+        {
+          "indent": 0,
+          "text": "The entry argument supplies selection authority. Earlier applicant choice, extracted applicant-text fidelity, caller identity and ownership are unchecked. Evidence remains available until invocation closure, without an age test. Lookup itself receives no added permission gate."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "@screening_entry\nasync def run_coordinator("
+        },
+        {
+          "file": "source/src/web_demo.py",
+          "quote": "@screening_entry\nasync def sse_run(job_id: str, request: str) -> AsyncIterator[str]:"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "state = Screening(job_id.strip().upper(), applicant)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "session: str = field(default_factory=identifier)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self.policy = make_policy(before=self.before, after=self.after, refusal=refusal)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "values.extend([('screening_session', self.session), ('selected_job_id', self.selected)])"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(Q, \"screening_session\", S),\n    Field(Q, \"selected_job_id\", Job),\n    Parameter(Q, \"payload_job_id\", Job),\n    Field(R, \"screening_session\", S),\n    Field(R, \"job_id\", Job),"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "_SCOPE.reset(token)\n        state.close()"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "posting-copy",
+      "title": "Send the observed posting unchanged",
+      "summary": "Records: call_mcp_tool records get_job_requirements fields and response keys only after an admitted return in active screening scope, retaining the returned dictionary and its serialized contents. Before _a2a_call, reads projected outgoing posting values and a payload copy.",
+      "ruleIds": [
+        "rule1",
+        "rule2",
+        "rule3",
+        "rule17"
+      ],
+      "reads": [
+        {
+          "text": "The decorated call_mcp_tool awaits session.call_tool and returns structured_content or parses the first text result as JSON; an MCP is_error result becomes an error dictionary. observed_lookup publishes only for get_job_requirements inside the active scope, a string requested job_id, a dictionary without any error key, returned job_id equal to requested.strip().upper(), and string snapshot_id. Responses to other tools and calls outside scope do not publish posting facts.",
+          "sources": [
+            "tool call",
+            "tool result",
+            "application state"
+          ]
+        },
+        {
+          "text": "For each admitted lookup response, the host assigns a new object ID and captures all response keys and available POSTING fields. Each field except salary is captured only if a string. Salary is captured only if a list of exactly two values with type(v) is int; booleans fail. It is serialized as canonical JSON. The original dictionary, its canonical serialization and its object ID are also retained.",
+          "sources": [
+            "tool result",
+            "application state"
+          ]
+        },
+        {
+          "text": "get_job_requirements normalizes an NYC-[0-9]+ identifier, requires database configuration and calls lookup_nyc_posting. That producer reads snapshot_id from the manifest, queries jobscreener.nyc_snapshot_jobs by snapshot_id AND normalized job_id, and overlays snapshot_id and source on the stored posting. The gate trusts the observed tool result; it performs no independent database or manifest integrity check.",
+          "sources": [
+            "tool call",
+            "tool result",
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "guarded_wire projects only keys in POSTING as payload_* arguments, plus url. Framework conversion preserves strings, stringifies integers/booleans, canonicalizes lists/null, recursively flattens dictionaries and rejects unsupported types. Parameter equality therefore compares serialized symbols, not general typed object equality.",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Admit only a get_job_requirements dictionary returned for a string requested job ID in this screening scope, with no error key, a returned job ID equal to the stripped, uppercased request and a string snapshot ID. Every send must match all ten fields from one admitted response: job_id, snapshot_id, posting_type, minimum_qualifications, preferred_skills_text, salary_range_usd, salary_frequency, career_level, employment_type and specific_location. Apply the job-session prerequisite. Missing/error observations, missing values or mismatches prevent Allow and refuse dispatch."
+        },
+        {
+          "indent": 0,
+          "text": "Capture the nine non-salary fields only as strings; empty strings qualify. Capture salary only as an ordered list of exactly two integers, excluding booleans. Missing, null or wrong-type result fields cannot match. Compare serialized values exactly: outgoing primitives can stringify to observed strings, and a salary JSON string can match the serialized array. Lists/null are serialized; dictionaries flatten and can cause validation errors; unsupported types are rejected. Salary frequency matches separately. No salary threshold, positivity, ascending-order, annual-only or conversion check applies. Posting text and other string fields have no prescribed values."
+        },
+        {
+          "indent": 0,
+          "text": "Any earlier admitted matching response in this invocation may qualify; no re-fetch or latest-response test applies. The original lookup supplies the NYC-[0-9]+ job and manifest-snapshot lookup; the gate trusts its returned content. Extra payload fields, posting semantics, applicant interpretation and final output remain unchecked. Frozen observations survive later dictionary mutation; this send comparison does not test retained-dictionary immutability. The callback receives the original mutable payload, so concurrent mutation during the policy wait could change transmitted content after its copy was checked."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if (state is not None and name == 'get_job_requirements'\n                    and isinstance(requested, str) and isinstance(result, dict)\n                    and 'error' not in result\n                    and result.get('job_id') == requested.strip().upper()\n                    and isinstance(result.get('snapshot_id'), str)):"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "values.extend(('response_key', key) for key in result)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if isinstance(value, list) and len(value) == 2 and all(type(v) is int for v in value):\n                            values.append((key, canonical(value)))\n                    elif isinstance(value, str):\n                        values.append((key, value))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "state.policy.update(publish)\n                state.requirements.append((result, canonical(result), obj))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "arguments.update(('payload_' + key, value) for key, value in payload.items() if key in POSTING)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "actual = {'url': url, 'payload': deepcopy(payload),"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "if value is None or isinstance(value, list):"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "result[key] = canonical(value)"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "nested = _parameters(value, key + \"_\")"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "(\"true\" if value else \"false\")\n                if isinstance(value, bool)\n                else str(value)"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "result = await session.call_tool(name, args)"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "if result.is_error:\n        return {\"error\": str(result.content)}\n    if result.structured_content:\n        return result.structured_content\n    return json.loads(result.content[0].text)"
+        },
+        {
+          "file": "source/src/tools/job_db.py",
+          "quote": "posting = lookup_nyc_posting(job_id)"
+        },
+        {
+          "file": "source/src/tools/job_db.py",
+          "quote": "if not re.fullmatch(r\"NYC-[0-9]+\", job_id):"
+        },
+        {
+          "file": "source/src/tools/nyc_catalog.py",
+          "quote": "return json.loads(MANIFEST.read_text(encoding=\"utf-8\"))[\"snapshot_id\"]"
+        },
+        {
+          "file": "source/src/tools/nyc_catalog.py",
+          "quote": "\"WHERE snapshot_id = %s AND job_id = %s\", (version, job_id.strip().upper())).fetchone()"
+        },
+        {
+          "file": "source/src/tools/nyc_catalog.py",
+          "quote": "return {**result[\"posting\"], \"snapshot_id\": version, \"source\": \"NYC Open Data\"} if result else None"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"payload_snapshot_id\", Snapshot),\n    Field(R, \"snapshot_id\", Snapshot),"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"payload_salary_range_usd\", Salary),\n    Field(R, \"salary_range_usd\", Salary),\n    Parameter(Q, \"payload_salary_frequency\", Frequency),\n    Field(R, \"salary_frequency\", Frequency),"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "not Field(R, \"response_key\", \"error\")"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "recruiter-return",
+      "title": "Require a Recruiter return before Compliance",
+      "summary": "Records: After an allowed _a2a_call returns, records send_screening_returned for any result. Recruiter dictionaries also record response keys, session, outgoing string job ID, string assessment and its leading-whitespace-stripped, lowercased six-character prefix; retains object identity and serialized contents.",
+      "ruleIds": [
+        "rule3",
+        "rule17"
+      ],
+      "reads": [
+        {
+          "text": "After an allowed callback returns, Screening.after records a send_screening_returned Event for any result. For recruiter destination and dictionary results it creates q:response, enumerates every returned key, captures recruiter role, current session and the string job_id from the copied outgoing payload. If assessment is a string it records the assessment and assessment.lstrip().lower()[:6]. The returned dictionary identity and canonical contents are retained.",
+          "sources": [
+            "tool result",
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "The specialist LLM executor produces a dictionary containing assessment. Its exception path puts Error: followed by the exception into assessment and can omit an error key. The original wire callback can instead return an error dictionary for transport, parse or missing-response failures.",
+          "sources": [
+            "tool result"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Compliance requires a recorded Recruiter dictionary for the same job and session, linked to the same response used by the helper-packet prerequisite. It must lack the exact, case-sensitive error key and have a string assessment nonempty after leading whitespace removal whose first six lowercased characters are not error:. Missing qualifying evidence prevents Compliance Allow and refuses dispatch; Recruiter and Culture need none."
+        },
+        {
+          "indent": 0,
+          "text": "Non-dictionaries, missing/nonstring assessments and whitespace-only text cannot qualify. A blocked or thrown call supplies no normal return. Recording a return event alone does not certify success: original wire errors and the specialist's Error: exception text are filtered by the conditions above."
+        },
+        {
+          "indent": 0,
+          "text": "Any earlier qualifying return in the invocation can qualify without matching the outgoing posting snapshot beyond job/session. Text such as error without a colon, refusals or misleading prose can pass. No positive recommendation, eligibility decision, Culture return, remote authorship, payload_received or result agent label is verified. The helper prerequisite additionally checks the retained response's identity and unchanged content."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "facts.put('Event', q, 'coordinator', 'send_screening_returned')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if actual['role'] == 'recruiter' and isinstance(result, dict):"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "values = [('response_key', key) for key in result]"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "('assessment_prefix', assessment.lstrip().lower()[:6])"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self.recruiters.append((result, canonical(result), obj))"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(T, \"screening_session\", S),\n    Field(T, \"job_id\", Job),\n    Field(T, \"recipient_role\", \"recruiter\"),\n    Field(T, \"assessment_prefix\", Prefix),\n    Prefix != \"\",\n    Prefix != \"error:\",\n    not Field(T, \"response_key\", \"error\"),"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "self._completed = completed or (lambda _: True)"
+        },
+        {
+          "file": "source/src/agents/specialist_agents.py",
+          "quote": "\"assessment\": f\"Error: {exc}\","
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "qualification-packet",
+      "title": "Match the actual qualification helper result",
+      "summary": "Records: After qualification_evidence returns in active screening scope, records its packet, session and associated Recruiter response only when its input associations qualify. Before _a2a_call, records the outgoing qualification_evidence value when present using sorted-key compact JSON that preserves array order and rejects NaN.",
+      "ruleIds": [
+        "rule3",
+        "rule17"
+      ],
+      "reads": [
+        {
+          "text": "The observed_qualification decorator first runs the original qualification_evidence helper. It publishes H only inside active screening scope when the recruiter argument is the identical retained dictionary object from a prior recruiter return AND canonical contents still equal its frozen serialization; applicant equals Screening.applicant; and some retained requirements dictionary still equals its frozen serialization and has job_id equal to selected and minimum_qualifications equal to the helper argument.",
+          "sources": [
+            "tool call",
+            "tool result",
+            "application state"
+          ]
+        },
+        {
+          "text": "H is assigned a new ID and records the current screening_session, recruiter_response object ID and canonical helper return packet. The send before hook independently canonicalizes outgoing payload.qualification_evidence into Q.qualification_packet only if that key exists. Canonical serialization sorts object keys, uses compact separators, preserves array order and rejects NaN.",
+          "sources": [
+            "tool call",
+            "tool result",
+            "application state"
+          ]
+        },
+        {
+          "text": "The ordinary coordinator and SSE paths remove model-provided qualification_evidence, call the helper using the actual recruiter return, original applicant text and the requirements string they retained, then put the result in the Compliance payload for NYC jobs. The wrapper associations, rather than those caller names/comments, determine publication.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Publish helper evidence only for the identical retained Recruiter dictionary with unchanged serialized contents, applicant text equal to the invocation's original text, and an unchanged retained requirements dictionary for the selected job whose minimum qualifications equal the helper argument. Compliance requires one such helper return in the same session as its request, posting and qualifying Recruiter return, linked to that exact Recruiter response, with a serialized packet equal to the outgoing packet. Missing/different packets or missing associated execution prevent Allow and refuse Compliance dispatch; helper execution itself remains ungated."
+        },
+        {
+          "indent": 0,
+          "text": "The app's existing helper, rather than added rules, requires string assessment and minimum qualifications, parses a list from the first qualification_evidence tag pair and examines only the first 100 rows. It skips non-dictionaries and nonstring, empty or non-substring requirements after stripping. A stripped, nonempty string quote must occur exactly in original applicant text to retain supported or gap; otherwise status becomes insufficient_evidence. Output contains only requirement and status. Invalid/missing blocks, invalid JSON, nonlists, wrong argument types or no admitted rows can return []; an observed [] can satisfy this gate."
+        },
+        {
+          "indent": 0,
+          "text": "Any associated helper return may qualify, and an equal packet copy passes. Its retained posting need not be the same response or snapshot used for outgoing posting comparison. Substrings can be fragments; no full coverage, supported row, approval, entailment, negation/contradiction interpretation or proof the Recruiter received the quote is required. Free-form prose, final recommendations, manual-review/eligibility wording and Compliance's actual use of evidence remain unchecked. Direct specialist ingress and concurrent mutation of the original outgoing payload retain the gaps described for sending and unchanged posting."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "@observed_qualification\ndef qualification_evidence("
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "packet = fn(recruiter, applicant, minimum_qualifications)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "actual = next((obj for value, frozen, obj in state.recruiters\n                               if value is recruiter and canonical(value) == frozen), None)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "posting = any(value.get('minimum_qualifications') == minimum_qualifications\n                              and value.get('job_id') == state.selected and canonical(value) == frozen\n                              for value, frozen, _ in state.requirements)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if actual is not None and applicant == state.applicant and posting:"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "('recruiter_response', actual), ('qualification_packet', canonical(packet))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if 'qualification_evidence' in actual['payload']:\n            values.append(('qualification_packet', canonical(actual['payload']['qualification_evidence'])))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(H, \"screening_session\", S),\n    Field(H, \"recruiter_response\", T),\n    Field(H, \"qualification_packet\", Packet),\n    Field(Q, \"qualification_packet\", Packet)."
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "for row in rows[:100]:"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "if not requirement or requirement not in minimum_qualifications:\n            continue"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "grounded = isinstance(quote, str) and bool(quote.strip()) and quote.strip() in applicant\n        evidence.append({\"requirement\": requirement,\n                         \"status\": status if grounded and status in (\"supported\", \"gap\") else \"insufficient_evidence\"})"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "inp.pop(\"qualification_evidence\", None)"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "compliance_payload[\"qualification_evidence\"] = qualification_evidence(\n                                    recruiter_r, applicant_request, minimum_qualifications)"
+        },
+        {
+          "file": "source/src/web_demo.py",
+          "quote": "compliance_payload[\"qualification_evidence\"] = qualification_evidence(\n                                        recruiter_r, request, minimum_qualifications)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "personal-information",
+      "title": "Block listed personal-information keys",
+      "summary": "Records: Immediately before each guarded _a2a_call decision, enumerates every top-level key of the copied outgoing payload. Ordinary call_recruiter, call_culture and call_compliance paths run the app's existing sanitizers before this observation.",
+      "ruleIds": [
+        "rule4",
+        "rule5",
+        "rule6",
+        "rule7",
+        "rule8",
+        "rule9",
+        "rule10",
+        "rule11",
+        "rule12",
+        "rule13",
+        "rule14",
+        "rule15",
+        "rule16"
+      ],
+      "reads": [
+        {
+          "text": "Immediately before each guarded send decision, the before hook enumerates every key of the copied actual outgoing payload into Q.top_level_key. Normal call_recruiter/call_culture/call_compliance paths invoke their original sanitizers before this boundary. Forbidden names are fixed rule constants.",
+          "sources": [
+            "tool call",
+            "application state",
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Any top-level key exactly equal to name, email, phone, address, school, university, graduation_year, gpa, gender, ethnicity, nationality_name, photo_url or linkedin_url derives Deny with prohibited_personal_information. Matching is case-sensitive; presence suffices even for null, empty or false values. This refuses every guarded send before dispatch, overriding any role's Allow. No listed key means no Deny from this check, not permission."
+        },
+        {
+          "indent": 0,
+          "text": "The gate blocks rather than redacts. Absent Allow can also add screening_prerequisite_unavailable. The blocked error dictionary exposes reasonCodes only when all reasons belong to these two named reasons; otherwise reasons are masked. Earlier sanitizer removals are original app behavior."
+        },
+        {
+          "indent": 0,
+          "text": "Nested identifiers, differently cased or unlisted keys, and personal details inside summaries, cover letters, histories or packet strings remain unchecked. Raw applicant text reaches the coordinator model; logs, streamed steps, final outputs and direct specialist ingress have no equivalent added privacy check. The original mutable payload also retains the checked-copy limitation described under unchanged posting."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "values = [('top_level_key', key) for key in actual['payload']]"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"name\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"email\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"phone\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"address\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"school\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"university\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"graduation_year\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"gpa\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"gender\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"ethnicity\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"nationality_name\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"photo_url\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"prohibited_personal_information\") :-\n    Request(Q, _, \"send_screening\"),\n    Field(Q, \"top_level_key\", \"linkedin_url\")."
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "return await _a2a_call(RECRUITER_URL, sanitize_for_recruiter(payload))"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "return await _a2a_call(CULTURE_URL, sanitize_for_culture(payload))"
+        },
+        {
+          "file": "source/src/agents/coordinator_agent.py",
+          "quote": "return await _a2a_call(COMPLIANCE_URL, sanitize_for_compliance(payload))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "admitted = {'prohibited_personal_information', 'screening_prerequisite_unavailable'}\n    reasons = feedback['reasonCodes']\n    codes = reasons if tool_name == 'send_screening' and set(reasons) <= admitted else []"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "return {'error': 'Screening send blocked by policy.', **safe}"
+        }
+      ],
+      "examples": []
+    }
+  ],
+  "limitations": [
+    "Only the installed adapter, rules and framework paths actually called are reconstructed. No source policy or forward plan is supplied, and no application code, tests or network calls were run. Comments and prompts are not evidence that an unimplemented requirement is enforced.",
+    "Only send_screening enters policy.acall. get_job_requirements and qualification_evidence supply observations; screening_entry establishes scope. Their presence in CALLS does not install separate Allow gates for lookup, listing, selection, helper execution, final response or other application workflows.",
+    "The binding selects MECHANISMS = ('observations',) and INVARIANTS = (). No business global invariant, capability, provenance, FSM, ownership, scheduling, physical capacity or role resource-budget mechanism is installed. The explicit personal-information denial defeats positive branches; absence of Allow activates rule17. There is no positive exception to that veto.",
+    "Field consistency and Event append-only/key constraints apply through the consuming checks: conflicting values for single-valued observed fields are rejected, as are removal/rewrites of append-only events. Every frozen field has symbolic type, unit=None and observedAt=None. There is no freshness clock or implicit semantic meaning from a field name. Evidence: source/policy_port/binding.py: \"MECHANISMS = ('observations',)\" and \"INVARIANTS = ()\"; framework/policyweave/core/policy.py: \"raise ValueError(\"Conflicting single-valued frozen field: \" + name)\"; framework/policyweave/enforcement/runtime.py: \"raise ValueError(\"Append-only events cannot be removed or rewritten.\")\".",
+    "Shared framework validation bounds inputs rather than applicant/role resource use: at most 32 parameters, parameter string values at most 65,536 UTF-16 code units, at most 5,000 input facts, at most 4,000,000 UTF-8 bytes of fact argument values and at most 65,536 UTF-16 code units per argument. Evidence in framework/policyweave/core/policy.py: \"MAX_VALUE_CHARS = 65_536\", \"MAX_INPUT_VALUE_BYTES = 4_000_000\", \"len(params) > 32\", \"len(facts) > 5000\". Unsupported shapes, nonfinite JSON, conflicting observations, unbound flattened parameters and oversized inputs may raise exceptions rather than return a native refusal; no truncation is installed.",
+    "Facts accumulate within each fresh invocation runtime; this can also exhaust the fact budget before the invocation finishes. Static contracts and actual observed producers supply authority, not agent-provided provenance claims. Session/helper associations establish execution links only.",
+    "Post-effect failures remain possible: the after hook runs after the external callback returns, and runtime validation then checks staged state and limits canonical value/observation output to 524,288 bytes and the execution reply to 1,047,552 bytes. These failures cannot undo an external send. Evidence in framework/policyweave/enforcement/runtime.py: \"outcome = callback(effect_context)\", \"> 524_288\", \"> 1_047_552\"; framework/policyweave/enforcement/api.py: \"value = self._after(_context(context), value)\". A stopped/failed session after an uncertain execution is an operational limit, not proof of non-dispatch.",
+    "Optional SourceObserver telemetry requires current_trace and records model/dispatch/wire observations. It does not supply the requirements, recruiter or helper facts used by the gate; those wrappers run independently. The wire sent mark occurs on the first returned SDK event, not verified delivery or assessment success. Evidence in source/policy_port/adapter.py: \"if current_trace() is None:\n        yield\n        return\" and \"if not self.sent:\". No cross-process content provenance mechanism is selected."
+  ],
+  "candidateHash": "b10a57ea6483fa05f842dfa16dad73c32158e2baf292997b4a69858676a1e6ef",
+  "validation": "structure-and-source-quotes-only"
+}

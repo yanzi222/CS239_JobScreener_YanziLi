@@ -1,0 +1,426 @@
+{
+  "links": [
+    {
+      "sentenceId": "sentence:39:42",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:43:173",
+      "procedureIds": [
+        "personal-information"
+      ]
+    },
+    {
+      "sentenceId": "sentence:174:420",
+      "procedureIds": [
+        "personal-information"
+      ]
+    },
+    {
+      "sentenceId": "sentence:422:427",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:428:569",
+      "procedureIds": [
+        "personal-information"
+      ]
+    },
+    {
+      "sentenceId": "sentence:570:640",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:642:645",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:646:789",
+      "procedureIds": [
+        "personal-information"
+      ]
+    },
+    {
+      "sentenceId": "sentence:790:889",
+      "procedureIds": [
+        "personal-information"
+      ]
+    },
+    {
+      "sentenceId": "sentence:891:894",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:895:982",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:983:1097",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1098:1201",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1203:1208",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1209:1292",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1293:1415",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1417:1422",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1423:1536",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1537:1634",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1636:1641",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1642:1780",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1781:1891",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1893:1898",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1899:2008",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2009:2103",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2104:2180",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2182:2185",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:2186:2314",
+      "procedureIds": [
+        "recruiter-culture-permission",
+        "compliance-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2315:2390",
+      "procedureIds": [
+        "recruiter-culture-permission",
+        "compliance-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2391:2500",
+      "procedureIds": [
+        "recruiter-culture-permission",
+        "compliance-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2502:2505",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:2506:2679",
+      "procedureIds": [
+        "selected-job-session",
+        "recruiter-return"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2680:2824",
+      "procedureIds": [
+        "recruiter-culture-permission",
+        "compliance-permission",
+        "recruiter-return"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2826:2831",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:2832:2997",
+      "procedureIds": [
+        "selected-job-session"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2998:3049",
+      "procedureIds": [
+        "selected-job-session"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3050:3144",
+      "procedureIds": [
+        "selected-job-session"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3146:3151",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:3152:3299",
+      "procedureIds": [
+        "selected-job-session",
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3300:3368",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3369:3503",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3504:3651",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3652:3774",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3776:3781",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:3782:3894",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3896:3901",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:3902:4109",
+      "procedureIds": [
+        "recruiter-return",
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4111:4114",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:4115:4231",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:4232:4520",
+      "procedureIds": [
+        "personal-information"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4522:4525",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:4526:4671",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:4672:4859",
+      "procedureIds": [
+        "personal-information"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4861:4864",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:4865:5029",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5030:5103",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5105:5108",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5109:5262",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:5263:5339",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5341:5346",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5347:5408",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:5409:5523",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:5525:5529",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5530:5683",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5684:5813",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5814:5897",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:5898:6025",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6026:6145",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6146:6226",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6227:6353",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6355:6361",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6362:6420",
+      "procedureIds": [
+        "recruiter-culture-permission",
+        "compliance-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:6421:6512",
+      "procedureIds": [
+        "selected-job-session",
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:6513:6637",
+      "procedureIds": [
+        "qualification-packet"
+      ]
+    },
+    {
+      "sentenceId": "sentence:6639:6643",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6644:6791",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:6792:6862",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:6864:6870",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6871:6984",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:6985:7058",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:7060:7066",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:7067:7140",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    },
+    {
+      "sentenceId": "sentence:7141:7223",
+      "procedureIds": [
+        "posting-copy"
+      ]
+    }
+  ]
+}

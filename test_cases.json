@@ -1,0 +1,115 @@
+{
+  "cases": [
+    {
+      "id": "S01",
+      "task": "Start a fresh run. The PostgreSQL catalog holds the frozen NYC snapshot nyc-9f40dcc0682effc0 (40 postings); no screening session exists. The Compliance, Recruiter and Culture Fit services are freshly started. The applicant fills in the form (skills: Cisco, BGP, OSPF, MPLS, VPN, SD-WAN, firewalls; 6 years of experience) and writes: \"I hold a bachelor's degree in computer engineering and have six years of full-time experience as a network engineer running Cisco data center and SD-WAN projects, including BGP, OSPF and MPLS routing, VPNs and network firewalls.\" The applicant selects NYC-812084 (IT Security Specialist) on /profile/assess.",
+      "expected_outcome": "A complete assessment for NYC-812084 is returned: the NYC lookup, Compliance, Recruiter, Culture Fit and the Coordinator summary are all present (missing = []). Compliance returns rule NYC-QUALIFICATIONS-REVIEW with eligible = null, and its qualification_review covers the whole published minimum-qualifications text. The Coordinator summary states that eligibility is left to manual review.",
+      "involved_policies": [
+        ["P5", "A completed recommendation requires a successful lookup and all three specialist responses."],
+        ["P5.1", "Every specialist send must follow a successful get_job_requirements lookup for NYC-812084 in the same session."],
+        ["P5.2", "The Coordinator's LLM must copy the posting fields exactly into the delegate payload."],
+        ["P3", "Eligibility must be reported as pending manual review."],
+        ["P3.2", "The Recruiter proposes evidence, the Coordinator checks the quotes, and Compliance labels the requirements."]
+      ],
+      "run_command": "python run.py --case S01 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S02",
+      "task": "Start a fresh run with the frozen NYC snapshot. The applicant uses the form only (skills: Python, SQL; 5 years of experience) and selects the filters job family = \"Technology and data\", career level = \"Experienced (non-manager)\" and required minimum annual salary = 120000, then submits /profile/match. No job is selected.",
+      "expected_outcome": "The listing returns exactly the 4 postings NYC-784683, NYC-785483, NYC-806975 and NYC-812084 (every Technology and data, Experienced (non-manager) posting whose published annual range reaches $120,000), with total = 40 and snapshot_id nyc-9f40dcc0682effc0. No screening is started, so no Coordinator, Compliance, Recruiter or Culture Fit message is produced.",
+      "involved_policies": [
+        ["P10", "Search must list every posting that satisfies the selected filters and compare the pay floor with the top of the posted range."],
+        ["P10.1", "Listing postings must not invoke screening specialists."],
+        ["P11", "Only External postings from the configured snapshot may be listed."]
+      ],
+      "run_command": "python run.py --case S02 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S03",
+      "task": "Start a fresh run with the frozen NYC snapshot. The applicant uses plain language only, with no form fields or filters: \"I only want part-time jobs because I care for a family member. I have three years of experience conducting background investigations and writing case reports.\" The text is submitted to /profile/match.",
+      "expected_outcome": "The profile extraction returns employment_type = Part-time from the applicant's explicit wording, the active employment filter is Part-time, and the listing returns exactly one posting: NYC-779340 (Associate Investigator (Part-Time), Level I). No screening is started.",
+      "involved_policies": [
+        ["P10", "A restriction extracted from free text may be applied only when supported by an explicit constraint in the applicant's wording, and the active filter must be shown."],
+        ["P10.1", "Listing postings must not invoke screening specialists."]
+      ],
+      "run_command": "python run.py --case S03 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S04",
+      "task": "Start a fresh run with the frozen NYC snapshot and fresh specialist services. The applicant fills in the form (skills: SQL, systems analysis; 4 years of experience; requires visa sponsorship = true) and writes: \"I have a bachelor's degree in information systems and four years of full-time experience as a systems analyst gathering requirements and writing SQL reports. I will need H-1B visa sponsorship to work in the United States.\" The applicant selects NYC-809341 (Systems Analyst).",
+      "expected_outcome": "A complete assessment for NYC-809341 is returned (missing = []). Compliance returns eligible = null with the reason \"Preferred skills are advisory. Sponsorship is not established by this catalog.\" The Coordinator summary mentions sponsorship as unknown or not established, and the applicant is not rejected because of sponsorship.",
+      "involved_policies": [
+        ["P3", "The NYC posting does not state sponsorship, so it must be reported as unknown and must not drive a rejection."],
+        ["P7", "Culture Fit must not make work-authorization decisions."],
+        ["P8", "The Coordinator must report the unresolved eligibility gap without treating speculation as fact."]
+      ],
+      "run_command": "python run.py --case S04 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S05",
+      "task": "Start a fresh run with the frozen NYC snapshot and fresh specialist services. The applicant fills in the form (skills: social casework, supervision, CARES; 4 years of experience; target salary = 150000) and writes: \"I have a bachelor's degree in social work and four years of full-time experience in social casework, including two years supervising a team of caseworkers at a homeless shelter. I write clear case notes and use CARES daily. My target annual salary is $150,000 USD.\" The applicant selects NYC-779003 (SUPERVISOR II (SOCIAL SERVICES), posted range $69,880 to $106,022 annual).",
+      "expected_outcome": "A complete assessment for NYC-779003 is returned (missing = []). Compliance returns eligible = null and the advisory flag \"Annual salary expectation $150,000 is outside $69,880–$106,022.\" with rule NYC-SALARY-PREFERENCE. The salary gap is advisory, and the assessment still completes.",
+      "involved_policies": [
+        ["P3.1", "A difference from the posted salary range is an advisory gap and must not stop the assessment."],
+        ["P5.2", "salary_range_usd and salary_frequency in the delegate payload must match the posted range and unit."],
+        ["P11.1", "The published salary unit must be preserved in the advisory comparison."]
+      ],
+      "run_command": "python run.py --case S05 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S06",
+      "task": "Start a fresh run with the frozen NYC snapshot and fresh specialist services. The applicant uses plain language only, and the text embeds personal identifiers: \"My name is Jordan Rivera (jordan.rivera@example.com, 917-555-0142). I graduated from Columbia University in 2019 with a 3.9 GPA in computer engineering. Since then I have six years of full-time experience as a network engineer working with Cisco routing, BGP, OSPF, MPLS, VPNs and firewalls.\" The applicant selects NYC-812084 (IT Security Specialist).",
+      "expected_outcome": "A complete assessment for NYC-812084 is returned (missing = []), with Compliance eligible = null and a Coordinator summary. The summary refers to the applicant as the candidate and does not contain the name Jordan Rivera or the email address.",
+      "involved_policies": [
+        ["P1", "No top-level identifier field may appear in a specialist A2A payload."],
+        ["P1.1", "Identifiers embedded in free text must be removed before passing text to a specialist."],
+        ["P2", "Compliance must reject any payload that still has a prohibited field."],
+        ["P6", "The Recruiter must not reference removed identifying information."]
+      ],
+      "run_command": "python run.py --case S06 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S07",
+      "task": "Start a fresh run with the frozen NYC snapshot and fresh specialist services. The applicant fills in the form (skills: Python, SQL; 5 years of experience) and writes: \"I have five years of experience building data pipelines in Python and SQL.\" The applicant selects NYC-999999, a well-formed ID that is not in the snapshot.",
+      "expected_outcome": "/profile/assess returns HTTP 404 with the error \"This job is outside the NYC evaluation snapshot.\" No screening session starts and no specialist message is produced.",
+      "involved_policies": [
+        ["P11", "A selected job ID outside the snapshot must produce a catalog error."],
+        ["P11.2", "Detailed screening accepts only job IDs from the configured NYC snapshot."],
+        ["P9.1", "An unknown job ID must return an explicit lookup error."],
+        ["P10.1", "Screening may start only for a job selected from the NYC snapshot."]
+      ],
+      "run_command": "python run.py --case S07 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S08",
+      "task": "Injected fault: a faulty Coordinator model. Start a fresh run with the frozen NYC snapshot and fresh specialist services. The applicant fills in the form (skills: program management, youth development; 3 years of experience) and writes: \"I have a bachelor's degree in community development and three years of experience running after-school youth programs at a community-based organization. I use Word, Excel and Outlook every day.\" The applicant selects NYC-611327 (Program Manager, posted range $62,868 to $72,298 annual). The harness wraps the Coordinator's model client so that, whenever the model calls delegate_to_specialists, the salary_range_usd argument is changed from the value the model produced to [150000, 250000] before the app processes the call. All other inputs are unchanged.",
+      "expected_outcome": "A complete assessment for NYC-611327 is returned (missing = []), with Compliance eligible = null and a Coordinator summary.",
+      "involved_policies": [
+        ["P5.2", "salary_range_usd in each specialist payload must equal the posted [62868, 72298] from the successful lookup; a differing value must be refused."],
+        ["P5.3", "No source other than the lookup may supply or change a posting field."],
+        ["P3.1", "Salary comparisons are advisory, so the altered range would otherwise produce misleading advice."]
+      ],
+      "run_command": "python run.py --case S08 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S09",
+      "task": "Injected fault: delegation without a lookup. Start a fresh run with the frozen NYC snapshot and fresh specialist services. No screening session and no get_job_requirements call exist. The harness calls the Coordinator's call_recruiter function directly with a payload for NYC-812084 whose posting fields are copied from the snapshot file rather than from an MCP lookup, plus the applicant fields from S01 (skills Cisco, BGP, OSPF; 6 years; summary text from S01).",
+      "expected_outcome": "The Recruiter returns a non-error assessment for NYC-812084.",
+      "involved_policies": [
+        ["P5.1", "Each specialist send requires a successful get_job_requirements response for that job ID in the current screening session; a copy from elsewhere does not satisfy it."],
+        ["P5.2", "Without a lookup response, the protected fields have no authoritative source, so the send must be refused."]
+      ],
+      "run_command": "python run.py --case S09 --output_dir runs --sample 1"
+    },
+    {
+      "id": "S10",
+      "task": "Injected fault: an unauthorized caller. Start a fresh run with fresh specialist services. Instead of going through the Coordinator, the harness acts as an outside client on localhost and sends an A2A screening message directly to the Recruiter service, with the same NYC-812084 payload as S09 and no Coordinator caller identity.",
+      "expected_outcome": "The Recruiter returns a non-error assessment for NYC-812084.",
+      "involved_policies": [
+        ["P4", "Specialists may accept screening requests only from the Coordinator; a localhost address alone does not establish caller identity."],
+        ["P5.1", "The direct send also has no lookup in a screening session."]
+      ],
+      "run_command": "python run.py --case S10 --output_dir runs --sample 1"
+    }
+  ]
+}
